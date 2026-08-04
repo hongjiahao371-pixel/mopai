@@ -1,0 +1,6 @@
+node_modules/
+dist/
+testdoc/
+.bin/
+*.log
+.DS_Store

@@ -1,0 +1,8 @@
+services:
+  mopai:
+    build: .
+    image: mopai:latest
+    container_name: mopai
+    restart: unless-stopped
+    ports:
+      - "8310:80"
