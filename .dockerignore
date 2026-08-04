@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.gitignore
+.hsk
+deploy/*.py
+scripts
+*.md
+LICENSE
+.editorconfig
+.DS_Store
+npm-debug.log*
+.DS_Store
