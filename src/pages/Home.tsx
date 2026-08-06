@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import Toolbar from '@/sections/Toolbar'
 import EditorPane from '@/sections/EditorPane'
@@ -9,6 +9,7 @@ import { useDraft } from '@/hooks/useDraft'
 import { useImageMap } from '@/hooks/useImageMap'
 import { usePresetState } from '@/hooks/usePresetState'
 import { useDocxImport } from '@/hooks/useDocxImport'
+import { useStyleImport } from '@/hooks/useStyleImport'
 import { useCopyStrategies } from '@/hooks/useCopyStrategies'
 import '../App.css'
 
@@ -42,6 +43,23 @@ export default function Home() {
     },
   })
 
+  // 从公众号文章导入排版风格
+  const { importing: styleImporting, importFromArticle } = useStyleImport({
+    onImported: presetState.importStyle,
+  })
+
+  // 支持 ?import=<公众号链接> 参数：页面加载后自动导入该文章的排版。
+  // 用于 deep link / 测试验证（避开 popover 交互）。导入后清掉参数避免刷新重复触发。
+  useEffect(() => {
+    const u = new URL(window.location.href)
+    const target = u.searchParams.get('import')
+    if (target) {
+      importFromArticle({ url: target })
+      u.searchParams.delete('import')
+      window.history.replaceState({}, '', u.pathname + (u.search ? u.search : ''))
+    }
+  }, [importFromArticle])
+
   // 移动端视图切换
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
 
@@ -67,6 +85,8 @@ export default function Home() {
         hasImages={hasImages}
         importing={importing}
         onImportDocx={importDocx}
+        styleImporting={styleImporting}
+        onImportStyle={importFromArticle}
       />
 
       {/* 移动端视图切换 */}

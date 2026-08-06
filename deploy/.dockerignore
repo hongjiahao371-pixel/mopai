@@ -1,0 +1,10 @@
+# deploy 静态构建专用：与根目录 .dockerignore（多阶段 Dockerfile 用）不同，
+# 这里必须保留 dist/（预构建产物）。只 COPY dist/ server/ docker-entrypoint.sh nginx.conf。
+.git
+.gitignore
+node_modules
+.DS_Store
+npm-debug.log*
+deploy/*.py
+scripts
+tests

@@ -43,13 +43,23 @@ def upload(local, remote):
 
 
 count = 0
+# 先清空远程 dist/，避免旧资产（带 hash 的 JS/CSS）残留进镜像
+run("rm -rf '%s'/dist/* 2>/dev/null" % REMOTE)
 for root, _, files in os.walk(LOCAL_DIST):
     for f in files:
         lp = os.path.join(root, f)
         rel = os.path.relpath(lp, LOCAL_DIST).replace(os.sep, '/')
         upload(lp, REMOTE + '/dist/' + rel)
         count += 1
-for f in ['Dockerfile', 'nginx.conf', 'docker-compose.yml']:
+for root, _, files in os.walk(os.path.join(BASE, 'server')):
+    for f in files:
+        lp = os.path.join(root, f)
+        rel = os.path.relpath(lp, BASE).replace(os.sep, '/')
+        upload(lp, REMOTE + '/' + rel)
+        count += 1
+upload(os.path.join(BASE, 'docker-entrypoint.sh'), REMOTE + '/docker-entrypoint.sh')
+count += 1
+for f in ['Dockerfile', 'nginx.conf', 'docker-compose.yml', '.dockerignore']:
     upload(os.path.join(LOCAL_DEPLOY, f), REMOTE + '/' + f)
     count += 1
 sftp.close()

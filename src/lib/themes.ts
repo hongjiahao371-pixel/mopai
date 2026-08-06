@@ -12,6 +12,8 @@ export interface LayoutStyle {
   h3: 'color' | 'plain'
   /** 引用：浅底卡片 / 左竖线 / 居中金句 */
   quote: 'card' | 'border' | 'center'
+  /** quote=card 时用中性浅灰底（微信默认引用的浅灰卡片），不走主题色 */
+  quoteNeutral?: boolean
   /** 加粗：主题色 / 纯加粗 / 浅底高亮 / 下划线 */
   strong: 'color' | 'bold' | 'highlight' | 'underline'
   /** 正文是否首行缩进 2 字符 */

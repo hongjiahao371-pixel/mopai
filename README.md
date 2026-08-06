@@ -11,6 +11,7 @@
 - **排版微调** — 正文字号、行距、段距，三个滑块调到你舒服为止
 - **中英自动加空格**（盘古之白）— 不用手动补了
 - **Word 一键导入** — `.docx` 直接拖进来，自动识别标题、加粗、列表、引用和图片
+- **从公众号文章导入排版** — 粘贴别人文章链接，解析正文内联样式，生成一套新预设（配色 + 标题/引用/加粗形态 + 字号行距）。链接抓取需要一个同源代理（Docker 部署自带）；没有代理时也可粘贴文章网页源码，纯本地解析
 - **图片三种复制模式**：
   - 默认：贴到公众号后台兼容性最好
   - 不带图（占位框）：配图多时粘贴不卡
@@ -31,11 +32,12 @@ npm run lint     # ESLint
 
 ## 部署
 
-详见 [部署说明.md](./部署说明.md)。三种方案任选：
+详见 [部署说明.md](./部署说明.md)。四种方案任选：
 
-- **群晖 Web Station**（推荐，DSM 7）— 静态文件丢 `web/` 文件夹即可
-- **GitHub Pages**（免费公网）
-- **Vercel / Netlify**（零配置）
+- **Docker**（推荐，自带链接导入代理）— 一个镜像一个容器，nginx 服务静态页 + 内置 node 代理抓取公众号文章
+- **群晖 Web Station**（DSM 7）— 静态文件丢 `web/` 文件夹即可；链接导入不可用，改用粘贴源码
+- **GitHub Pages**（免费公网）— 同上，链接导入不可用，改用粘贴源码
+- **Vercel / Netlify**（零配置）— 同上
 
 ## 技术栈
 
@@ -59,10 +61,12 @@ src/
 │   ├── useImageMap.ts       #   docx 导入图片的内存 + IDB 映射
 │   ├── usePresetState.ts    #   预设 + 微调 + 自定义
 │   ├── useDocxImport.ts     #   Word 导入流程
+│   ├── useStyleImport.ts    #   从公众号链接/源码导入排版
 │   └── useCopyStrategies.ts #   三种复制 + 图片 zip 导出
 ├── lib/
 │   ├── md2html.ts           # 核心：Markdown → 全内联样式 HTML
 │   ├── themes.ts            # 配色 + 排版骨架
+│   ├── styleimport.ts       # 文章 HTML → 排版预设 的逆向解析
 │   ├── docx.ts              # docx 解析 + 图片压缩
 │   ├── imagedb.ts           # IndexedDB 封装
 │   ├── presets.ts           # localStorage 持久化
@@ -72,6 +76,10 @@ src/
     ├── Toolbar.tsx          # 顶部工具栏
     ├── EditorPane.tsx       # 左侧 Markdown 编辑区
     └── PreviewPane.tsx      # 右侧公众号样式预览
+
+server/                      # 抓取代理（开发走 Vite 中间件，Docker 走独立进程）
+├── handler.mjs              #   共享抓取逻辑（域名校验 + 抓全文）
+└── index.mjs                #   生产进程，nginx 把 /api/ 反代到它
 ```
 
 ## 关键设计

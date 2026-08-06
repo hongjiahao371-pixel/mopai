@@ -11,8 +11,10 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
 import { Slider } from '@/components/ui/slider'
+import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Check, ChevronDown, ClipboardCopy, FileUp, ImageDown, Plus, RotateCcw, SlidersHorizontal, Type, X } from 'lucide-react'
+import type { ImportSource } from '@/hooks/useStyleImport'
+import { Check, ChevronDown, ClipboardCopy, FileUp, ImageDown, Link2, Plus, RotateCcw, SlidersHorizontal, Type, X } from 'lucide-react'
 
 interface ToolbarProps {
   preset: StylePreset
@@ -37,6 +39,8 @@ interface ToolbarProps {
   hasImages: boolean
   importing: boolean
   onImportDocx: (file: File) => void
+  styleImporting: boolean
+  onImportStyle: (source: ImportSource) => void
 }
 
 type PresetWithDesc = StylePreset & { desc?: string }
@@ -108,15 +112,28 @@ export default function Toolbar({
   hasImages,
   importing,
   onImportDocx,
+  styleImporting,
+  onImportStyle,
 }: ToolbarProps) {
   const [open, setOpen] = useState(false)
   const [customColor, setCustomColor] = useState('#0f7b6c')
   const [customName, setCustomName] = useState('')
+  const [importUrl, setImportUrl] = useState('')
+  const [pasteHtml, setPasteHtml] = useState('')
+  const [showPaste, setShowPaste] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleSave = () => {
     onSaveCustom(customName, customColor)
     setCustomName('')
+  }
+
+  const handleImport = () => {
+    if (pasteHtml.trim()) {
+      onImportStyle({ html: pasteHtml })
+    } else {
+      onImportStyle({ url: importUrl })
+    }
   }
 
   return (
@@ -184,6 +201,60 @@ export default function Toolbar({
                 </div>
               </div>
             )}
+
+            <Separator />
+
+            {/* 从公众号文章导入排版 */}
+            <div>
+              <div className="mb-2 text-xs font-medium text-zinc-500">从公众号文章导入排版</div>
+              <div className="flex items-center gap-2">
+                <Input
+                  value={importUrl}
+                  onChange={(e) => setImportUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleImport()
+                  }}
+                  placeholder="粘贴公众号文章链接"
+                  className="h-8 text-xs"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 flex-none gap-1"
+                  onClick={handleImport}
+                  disabled={styleImporting}
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  {styleImporting ? '解析中…' : '导入'}
+                </Button>
+              </div>
+              <button
+                onClick={() => setShowPaste((v) => !v)}
+                className="mt-1.5 text-[11px] text-zinc-400 underline-offset-2 hover:underline"
+              >
+                {showPaste ? '收起粘贴源码' : '链接失效？可粘贴网页源码'}
+              </button>
+              {showPaste && (
+                <div className="mt-1.5 space-y-1.5">
+                  <Textarea
+                    value={pasteHtml}
+                    onChange={(e) => setPasteHtml(e.target.value)}
+                    rows={4}
+                    placeholder="浏览器打开文章 → 查看源代码 → 复制正文所在 div 的整段 HTML"
+                    className="text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 gap-1 text-xs"
+                    onClick={() => onImportStyle({ html: pasteHtml })}
+                    disabled={styleImporting || !pasteHtml.trim()}
+                  >
+                    {styleImporting ? '解析中…' : '从源码导入'}
+                  </Button>
+                </div>
+              )}
+            </div>
 
             <Separator />
 

@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
-import { docxToMarkdown } from '@/lib/docx'
 import { saveImageMap } from '@/lib/imagedb'
 import { SAMPLE_MARKDOWN } from '@/lib/sample'
+
+// docx 解析依赖 mammoth + turndown（合计数百 KB），且只在用户导入 Word 时才用。
+// 动态 import 让它们拆到独立 chunk，首屏不加载。
 
 const SIZE_LIMIT_HARD = 200 * 1024 * 1024
 const SIZE_WARN = 50 * 1024 * 1024
@@ -40,6 +42,7 @@ export function useDocxImport({
       }
       setImporting(true)
       try {
+        const { docxToMarkdown } = await import('@/lib/docx')
         const result = await docxToMarkdown(file)
         onSuccess(result.markdown, result.images)
         if (result.imageCount > 0) {

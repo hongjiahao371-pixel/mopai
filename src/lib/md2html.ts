@@ -195,6 +195,11 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   md.renderer.rules.blockquote_open = () => {
     bqDepth += 1
     if (L.quote === 'card') {
+      // 中性浅灰卡片（微信默认引用样式）：不走主题色，文字用正文色
+      if (L.quoteNeutral) {
+        bqParaStyle = `margin: 0 0 0.6em; font-size: ${fs + 1}px; line-height: ${tn.lineHeight}; letter-spacing: 0.5px; color: ${t.text};`
+        return `<section style="margin: 1.6em 4px; padding: 1.2em 1.4em 1.1em; background: #f3f4f6; border-radius: 10px;">`
+      }
       bqParaStyle = `margin: 0 0 0.6em; font-size: ${fs + 1}px; line-height: ${tn.lineHeight}; letter-spacing: 1px; color: ${t.primary}; font-weight: 600; text-align: center;`
       return (
         `<section style="margin: 1.8em 4px; padding: 1.5em 1.6em 1em; background: ${t.primarySoft}; border-radius: 10px;">` +

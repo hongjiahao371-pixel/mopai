@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react'
 import JSZip from 'jszip'
 import { toast } from 'sonner'
 import { renderMarkdown } from '@/lib/md2html'
-import { compressBlob } from '@/lib/docx'
+import { compressBlob } from '@/lib/imageCompress'
 import type { StylePreset, Tuning } from '@/lib/themes'
 
 const COPIED_RESET_MS = 2000
