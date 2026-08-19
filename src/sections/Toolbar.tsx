@@ -137,7 +137,7 @@ export default function Toolbar({
   }
 
   return (
-    <header className="flex h-14 flex-none items-center gap-3 border-b border-zinc-200 bg-white px-4">
+    <header className="flex h-14 flex-none items-center gap-3 border-b border-zinc-200 bg-white px-4" data-tour="toolbar">
       {/* 品牌 */}
       <div className="flex items-center gap-2">
         <div
@@ -157,7 +157,7 @@ export default function Toolbar({
       {/* 排版预设选择器 */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button className="flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-50">
+          <button data-tour="preset" className="flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-50">
             <span className="h-3.5 w-3.5 rounded-full" style={{ background: preset.primary }} />
             {preset.name}
             <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
@@ -388,7 +388,7 @@ export default function Toolbar({
       />
       <Tooltip>
         <TooltipTrigger asChild>
-          <button
+          <button data-tour="import"
             onClick={() => fileInputRef.current?.click()}
             disabled={importing}
             className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-50"
@@ -405,7 +405,7 @@ export default function Toolbar({
 
       {/* 复制按钮 + 更多复制选项 */}
       <div className="flex items-center">
-        <Button
+        <Button data-tour="copy"
           onClick={onCopy}
           size="sm"
           className="gap-1.5 rounded-r-none text-white"

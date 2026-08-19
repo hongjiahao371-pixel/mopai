@@ -31,7 +31,7 @@ export default function EditorPane({ value, onChange, savedAt, onResetSample }: 
   )
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-zinc-50">
+    <div className="flex h-full min-h-0 flex-col bg-zinc-50 data-tour=editor">
       <div className="flex flex-none items-center gap-2 border-b border-zinc-200 px-4 py-2 text-xs text-zinc-500">
         <PencilLine className="h-3.5 w-3.5" />
         Markdown 编辑区

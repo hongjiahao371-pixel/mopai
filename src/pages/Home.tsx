@@ -11,6 +11,7 @@ import { usePresetState } from '@/hooks/usePresetState'
 import { useDocxImport } from '@/hooks/useDocxImport'
 import { useStyleImport } from '@/hooks/useStyleImport'
 import { useCopyStrategies } from '@/hooks/useCopyStrategies'
+import OnboardingTour from '@/components/OnboardingTour'
 import '../App.css'
 
 export default function Home() {
@@ -119,6 +120,7 @@ export default function Home() {
         </div>
       </main>
 
+      <OnboardingTour />
       <Toaster position="top-center" richColors />
     </div>
   )
