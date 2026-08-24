@@ -9,14 +9,16 @@ import { SAMPLE_MARKDOWN } from '@/lib/sample'
 export function useDraft() {
   const [markdown, setMarkdown] = useState<string>(() => loadDraft() ?? SAMPLE_MARKDOWN)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      persistDraft(markdown)
-      setSavedAt(new Date())
+      const saved = persistDraft(markdown)
+      setSaveFailed(!saved)
+      if (saved) setSavedAt(new Date())
     }, 500)
     return () => clearTimeout(timer)
   }, [markdown])
 
-  return { markdown, setMarkdown, savedAt }
+  return { markdown, setMarkdown, savedAt, saveFailed }
 }

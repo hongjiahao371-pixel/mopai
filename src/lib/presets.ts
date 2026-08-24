@@ -10,7 +10,7 @@ export function loadCustomPresets(): StylePreset[] {
     if (!raw) return []
     const arr = JSON.parse(raw)
     if (!Array.isArray(arr)) return []
-    return arr
+    const presets = arr
       .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.primary === 'string')
       .map((p) => ({
         id: p.id,
@@ -22,11 +22,36 @@ export function loadCustomPresets(): StylePreset[] {
         serif: Boolean(p.serif),
         // 旧版本保存的预设没有 layout 字段，回退到经典骨架
         layout: p.layout && typeof p.layout === 'object' ? p.layout : DEFAULT_LAYOUT,
+        importedStyles:
+          p.importedStyles && typeof p.importedStyles === 'object' ? p.importedStyles : undefined,
         builtin: false,
       }))
+    return presets.reduce<StylePreset[]>((list, preset) => upsertImportedPreset(list, preset), [])
   } catch {
     return []
   }
+}
+
+/** 同一篇文章重复导入时更新原预设，并顺手清理旧版本留下的同名副本。 */
+export function upsertImportedPreset(list: StylePreset[], preset: StylePreset): StylePreset[] {
+  if (!preset.id.startsWith('imported-')) return [...list, preset]
+  const isStable = preset.id.startsWith('imported-title-')
+  const hasStableReplacement = list.some(
+    (existing) => existing.id.startsWith('imported-title-') && existing.name === preset.name,
+  )
+  if (!isStable && hasStableReplacement) return list
+  return [
+    ...list.filter(
+      (existing) =>
+        existing.id !== preset.id &&
+        !(
+          !existing.id.startsWith('imported-title-') &&
+          existing.id.startsWith('imported-') &&
+          existing.name === preset.name
+        ),
+    ),
+    preset,
+  ]
 }
 
 export function persistCustomPresets(list: StylePreset[]) {
@@ -115,10 +140,11 @@ export function loadDraft(): string | null {
   }
 }
 
-export function persistDraft(markdown: string) {
+export function persistDraft(markdown: string): boolean {
   try {
     localStorage.setItem(DRAFT_KEY, markdown)
+    return true
   } catch {
-    // 草稿过长撑爆配额时静默失败，不打断写作
+    return false
   }
 }

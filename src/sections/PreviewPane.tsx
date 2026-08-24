@@ -11,7 +11,7 @@ interface PreviewPaneProps {
  */
 const PreviewPane = forwardRef<HTMLDivElement, PreviewPaneProps>(({ html }, ref) => {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-zinc-100 data-tour=preview">
+    <div className="flex h-full min-h-0 flex-col bg-zinc-100" data-tour="preview">
       <div className="flex flex-none items-center gap-2 border-b border-zinc-200 bg-white/60 px-4 py-2 text-xs text-zinc-500">
         <Smartphone className="h-3.5 w-3.5" />
         公众号预览

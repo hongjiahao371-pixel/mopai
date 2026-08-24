@@ -25,17 +25,33 @@ function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequ
       new Promise<T>((resolve, reject) => {
         const tx = db.transaction(STORE, mode)
         const req = fn(tx.objectStore(STORE))
-        req.onsuccess = () => resolve(req.result)
-        tx.onerror = () => reject(tx.error)
+        let result: T
+        req.onsuccess = () => {
+          result = req.result
+        }
+        tx.oncomplete = () => {
+          db.close()
+          resolve(result)
+        }
+        tx.onerror = () => {
+          db.close()
+          reject(tx.error)
+        }
+        tx.onabort = () => {
+          db.close()
+          reject(tx.error)
+        }
       }),
   )
 }
 
-export async function saveImageMap(map: Record<string, string>): Promise<void> {
+export async function saveImageMap(map: Record<string, string>): Promise<boolean> {
   try {
     await run('readwrite', (store) => store.put(map, IMAGE_KEY))
+    return true
   } catch (e) {
     console.warn('图片持久化失败：', e)
+    return false
   }
 }
 

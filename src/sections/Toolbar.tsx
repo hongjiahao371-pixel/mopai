@@ -14,7 +14,7 @@ import { Slider } from '@/components/ui/slider'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { ImportSource } from '@/hooks/useStyleImport'
-import { Check, ChevronDown, ClipboardCopy, FileUp, ImageDown, Link2, Plus, RotateCcw, SlidersHorizontal, Type, X } from 'lucide-react'
+import { Check, ChevronDown, ClipboardCopy, ClipboardPaste, Download, FileUp, ImageDown, Link2, Plus, RotateCcw, SlidersHorizontal, Type, X } from 'lucide-react'
 
 interface ToolbarProps {
   preset: StylePreset
@@ -40,7 +40,7 @@ interface ToolbarProps {
   importing: boolean
   onImportDocx: (file: File) => void
   styleImporting: boolean
-  onImportStyle: (source: ImportSource) => void
+  onImportStyle: (source: ImportSource) => Promise<boolean>
 }
 
 type PresetWithDesc = StylePreset & { desc?: string }
@@ -83,11 +83,77 @@ function PresetRow({
             onDelete()
           }}
           aria-label={`删除 ${preset.name}`}
-          className="absolute right-2 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-700 text-white group-hover:flex"
+          className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-700 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
         >
           <X className="h-3 w-3" />
         </button>
       )}
+    </div>
+  )
+}
+
+function TuningPanel({
+  tuning,
+  onChange,
+  onReset,
+}: {
+  tuning: Tuning
+  onChange: (tuning: Tuning) => void
+  onReset: () => void
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="text-xs font-medium text-zinc-500">排版微调</div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-zinc-600">正文字号</span>
+          <span className="tabular-nums text-zinc-400">{tuning.fontSize}px</span>
+        </div>
+        <Slider
+          min={14}
+          max={18}
+          step={0.5}
+          value={[tuning.fontSize]}
+          onValueChange={([v]) => onChange({ ...tuning, fontSize: v })}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-zinc-600">行距</span>
+          <span className="tabular-nums text-zinc-400">{tuning.lineHeight.toFixed(2)}</span>
+        </div>
+        <Slider
+          min={1.5}
+          max={2.3}
+          step={0.05}
+          value={[tuning.lineHeight]}
+          onValueChange={([v]) => onChange({ ...tuning, lineHeight: v })}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-zinc-600">段距</span>
+          <span className="tabular-nums text-zinc-400">{tuning.paraSpacing.toFixed(1)}em</span>
+        </div>
+        <Slider
+          min={0.8}
+          max={2.4}
+          step={0.1}
+          value={[tuning.paraSpacing]}
+          onValueChange={([v]) => onChange({ ...tuning, paraSpacing: v })}
+        />
+      </div>
+
+      <div className="flex items-center justify-between pt-1">
+        <p className="text-[11px] text-zinc-400">标题字号随正文等比缩放</p>
+        <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={onReset}>
+          <RotateCcw className="h-3 w-3" />
+          恢复默认
+        </Button>
+      </div>
     </div>
   )
 }
@@ -128,16 +194,25 @@ export default function Toolbar({
     setCustomName('')
   }
 
-  const handleImport = () => {
-    if (pasteHtml.trim()) {
-      onImportStyle({ html: pasteHtml })
-    } else {
-      onImportStyle({ url: importUrl })
+  const handleUrlImport = async () => {
+    const imported = await onImportStyle({ url: importUrl })
+    if (imported) {
+      setImportUrl('')
+      setOpen(false)
+    }
+  }
+
+  const handlePasteImport = async () => {
+    const imported = await onImportStyle({ html: pasteHtml })
+    if (imported) {
+      setPasteHtml('')
+      setShowPaste(false)
+      setOpen(false)
     }
   }
 
   return (
-    <header className="flex h-14 flex-none items-center gap-3 border-b border-zinc-200 bg-white px-4" data-tour="toolbar">
+    <header className="flex h-14 flex-none items-center gap-1.5 border-b border-zinc-200 bg-white px-2 sm:gap-3 sm:px-4" data-tour="toolbar">
       {/* 品牌 */}
       <div className="flex items-center gap-2">
         <div
@@ -146,24 +221,24 @@ export default function Toolbar({
         >
           墨
         </div>
-        <div className="leading-tight">
+        <div className="hidden leading-tight sm:block">
           <div className="text-sm font-semibold text-zinc-800">墨排</div>
           <div className="hidden text-[11px] text-zinc-400 sm:block">Markdown → 公众号排版</div>
         </div>
       </div>
 
-      <Separator orientation="vertical" className="mx-1 h-6" />
+      <Separator orientation="vertical" className="mx-1 hidden h-6 sm:block" />
 
       {/* 排版预设选择器 */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button data-tour="preset" className="flex items-center gap-2 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-50">
+          <button data-tour="preset" className="flex min-w-0 max-w-28 items-center gap-1.5 rounded-md border border-zinc-200 px-2 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-50 sm:max-w-40 sm:gap-2 sm:px-2.5">
             <span className="h-3.5 w-3.5 rounded-full" style={{ background: preset.primary }} />
-            {preset.name}
-            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+            <span className="truncate">{preset.name}</span>
+            <ChevronDown className="h-3.5 w-3.5 flex-none text-zinc-400" />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-80">
+        <PopoverContent align="start" className="max-h-[calc(100vh-5rem)] w-80 overflow-y-auto">
           <div className="space-y-3">
             <div>
               <div className="mb-1.5 text-xs font-medium text-zinc-500">排版风格预设</div>
@@ -212,7 +287,7 @@ export default function Toolbar({
                   value={importUrl}
                   onChange={(e) => setImportUrl(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleImport()
+                    if (e.key === 'Enter') handleUrlImport()
                   }}
                   placeholder="粘贴公众号文章链接"
                   className="h-8 text-xs"
@@ -221,12 +296,38 @@ export default function Toolbar({
                   size="sm"
                   variant="outline"
                   className="h-8 flex-none gap-1"
-                  onClick={handleImport}
-                  disabled={styleImporting}
+                  onClick={handleUrlImport}
+                  disabled={styleImporting || !importUrl.trim()}
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   {styleImporting ? '解析中…' : '导入'}
                 </Button>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 flex-1 gap-1 text-xs"
+                  onClick={async () => {
+                    const imported = await onImportStyle({ clipboard: true })
+                    if (imported) setOpen(false)
+                    else setShowPaste(true)
+                  }}
+                  disabled={styleImporting}
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  导入采集结果
+                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button size="icon" variant="outline" className="h-8 w-8 flex-none" asChild>
+                      <a href="/mopai-collector.zip" download aria-label="下载墨排采集器">
+                        <Download className="h-3.5 w-3.5" />
+                      </a>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>下载墨排采集器</TooltipContent>
+                </Tooltip>
               </div>
               <button
                 onClick={() => setShowPaste((v) => !v)}
@@ -240,17 +341,18 @@ export default function Toolbar({
                     value={pasteHtml}
                     onChange={(e) => setPasteHtml(e.target.value)}
                     rows={4}
-                    placeholder="浏览器打开文章 → 查看源代码 → 复制正文所在 div 的整段 HTML"
+                    placeholder="粘贴采集结果，或正文所在 div 的整段 HTML"
                     className="text-xs"
+                    autoFocus
                   />
                   <Button
                     size="sm"
                     variant="outline"
                     className="h-7 gap-1 text-xs"
-                    onClick={() => onImportStyle({ html: pasteHtml })}
+                    onClick={handlePasteImport}
                     disabled={styleImporting || !pasteHtml.trim()}
                   >
-                    {styleImporting ? '解析中…' : '从源码导入'}
+                    {styleImporting ? '解析中…' : '从粘贴内容导入'}
                   </Button>
                 </div>
               )}
@@ -289,14 +391,14 @@ export default function Toolbar({
         </PopoverContent>
       </Popover>
 
-      <Separator orientation="vertical" className="mx-1 h-6" />
+      <Separator orientation="vertical" className="mx-1 hidden h-6 lg:block" />
 
       {/* 字体切换 */}
       <Tooltip>
         <TooltipTrigger asChild>
           <button
             onClick={() => onSerifChange(!serif)}
-            className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50"
+            className="hidden items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50 lg:flex"
           >
             <Type className="h-3.5 w-3.5" />
             {serif ? '衬线' : '黑体'}
@@ -305,70 +407,39 @@ export default function Toolbar({
         <TooltipContent>{serif ? '当前：衬线体（宋体系）' : '当前：黑体（无衬线）'}</TooltipContent>
       </Tooltip>
 
-      <Separator orientation="vertical" className="mx-1 h-6" />
+      <Separator orientation="vertical" className="mx-1 hidden h-6 lg:block" />
 
       {/* 排版微调 */}
       <Popover>
         <PopoverTrigger asChild>
-          <button className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50">
+          <button className="hidden items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50 lg:flex">
             <SlidersHorizontal className="h-3.5 w-3.5" />
             微调
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-72">
-          <div className="space-y-4">
-            <div className="text-xs font-medium text-zinc-500">排版微调</div>
+          <TuningPanel tuning={tuning} onChange={onTuningChange} onReset={onTuningReset} />
+        </PopoverContent>
+      </Popover>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-600">正文字号</span>
-                <span className="tabular-nums text-zinc-400">{tuning.fontSize}px</span>
-              </div>
-              <Slider
-                min={14}
-                max={18}
-                step={0.5}
-                value={[tuning.fontSize]}
-                onValueChange={([v]) => onTuningChange({ ...tuning, fontSize: v })}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-600">行距</span>
-                <span className="tabular-nums text-zinc-400">{tuning.lineHeight.toFixed(2)}</span>
-              </div>
-              <Slider
-                min={1.5}
-                max={2.3}
-                step={0.05}
-                value={[tuning.lineHeight]}
-                onValueChange={([v]) => onTuningChange({ ...tuning, lineHeight: v })}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-600">段距</span>
-                <span className="tabular-nums text-zinc-400">{tuning.paraSpacing.toFixed(1)}em</span>
-              </div>
-              <Slider
-                min={0.8}
-                max={2.4}
-                step={0.1}
-                value={[tuning.paraSpacing]}
-                onValueChange={([v]) => onTuningChange({ ...tuning, paraSpacing: v })}
-              />
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <p className="text-[11px] text-zinc-400">标题字号随正文等比缩放</p>
-              <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={onTuningReset}>
-                <RotateCcw className="h-3 w-3" />
-                恢复默认
-              </Button>
-            </div>
-          </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-md border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50 lg:hidden"
+            aria-label="字体与排版微调"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-72">
+          <button
+            onClick={() => onSerifChange(!serif)}
+            className="mb-4 flex w-full items-center justify-between rounded-md border border-zinc-200 px-3 py-2 text-xs text-zinc-600 hover:bg-zinc-50"
+          >
+            <span className="flex items-center gap-2"><Type className="h-3.5 w-3.5" />字体</span>
+            <span>{serif ? '衬线' : '黑体'}</span>
+          </button>
+          <TuningPanel tuning={tuning} onChange={onTuningChange} onReset={onTuningReset} />
         </PopoverContent>
       </Popover>
 
@@ -391,10 +462,11 @@ export default function Toolbar({
           <button data-tour="import"
             onClick={() => fileInputRef.current?.click()}
             disabled={importing}
-            className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-md border border-zinc-200 text-xs text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-50 sm:w-auto sm:gap-1.5 sm:px-2.5"
+            aria-label={importing ? 'Word 解析中' : '导入 Word'}
           >
             <FileUp className="h-3.5 w-3.5" />
-            {importing ? '解析中…' : '导入 Word'}
+            <span className="hidden sm:inline">{importing ? '解析中…' : '导入 Word'}</span>
           </button>
         </TooltipTrigger>
         <TooltipContent>导入 .docx，自动识别标题、加粗、列表、引用和图片</TooltipContent>
@@ -412,7 +484,7 @@ export default function Toolbar({
           style={{ background: copied ? '#07c160' : preset.primary }}
         >
           {copied ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}
-          {copied ? '已复制' : '复制排版'}
+          <span className="hidden min-[360px]:inline">{copied ? '已复制' : '复制排版'}</span>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

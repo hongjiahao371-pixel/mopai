@@ -44,10 +44,9 @@ export function useDocxImport({
       try {
         const { docxToMarkdown } = await import('@/lib/docx')
         const result = await docxToMarkdown(file)
+        const imagesPersisted =
+          result.imageCount === 0 ? true : await saveImageMap(result.images)
         onSuccess(result.markdown, result.images)
-        if (result.imageCount > 0) {
-          saveImageMap(result.images) // 持久化到 IndexedDB，刷新不丢
-        }
         if (result.imageCount > 0) {
           const mb = result.totalImageBytes / 1024 / 1024
           const sizeText = mb >= 1 ? `${mb.toFixed(1)}MB` : `${Math.round(result.totalImageBytes / 1024)}KB`
@@ -58,9 +57,17 @@ export function useDocxImport({
         } else {
           toast.success('导入成功')
         }
+        if (!imagesPersisted) {
+          toast.warning('图片未能保存到浏览器，当前页面仍可使用；刷新前请先导出图片备份')
+        }
         if (result.droppedImages > 0) {
           toast.warning(
-            `${result.droppedImages} 张图片单张过大（>25MB）未内嵌，预览中显示为空白占位，请在公众号后台手动上传`,
+            `${result.droppedImages} 张图片单张过大（>20MB）未内嵌，预览中显示为空白占位，请在公众号后台手动上传`,
+          )
+        }
+        if (result.unsupportedImages > 0) {
+          toast.warning(
+            `${result.unsupportedImages} 张图片是 EMF/WMF 等特殊格式，已保留到图片 ZIP，请导出后转成 PNG/JPG 再上传`,
           )
         }
       } catch (err) {

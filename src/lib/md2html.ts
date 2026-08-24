@@ -1,6 +1,8 @@
 import MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import { DEFAULT_TUNING, IMAGE_SPACING_EM, SANS_FONT, SERIF_FONT, type StylePreset, type Tuning } from './themes'
+import { sanitizeImportedStyle } from './importedstyles'
+import { isDisplayableImageDataUri } from './imageDataUri'
 
 /**
  * 中英混排自动加空格（盘古之白）
@@ -46,6 +48,18 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   const fs = tn.fontSize
   const fontStack = serif ? SERIF_FONT : SANS_FONT
   const esc = (s: string) => md.utils.escapeHtml(s)
+  const imported = t.importedStyles
+  const mergeStyle = (base: string, extra?: string) => {
+    const safe = sanitizeImportedStyle(extra)
+    return safe ? `${base} ${safe};` : base
+  }
+  const importedHeadingOpen = (
+    block: NonNullable<StylePreset['importedStyles']>['h1'],
+    fallbackOuter: string,
+    fallbackInner: string,
+  ) =>
+    `<section style="${esc(mergeStyle(fallbackOuter, block?.outer))}">` +
+    `<span style="${esc(mergeStyle(fallbackInner, block?.inner))}">`
 
   // ---- 统计 H2 数量，用于「阅读进度条」 ----
   const totalH2 = (src.match(/^##\s+\S/gm) || []).length
@@ -59,6 +73,14 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   // 用栈：同一段 inline 里出现两个外链时，后一个不能覆盖前一个的 href，
   // 否则第一个 link_close 会拿到第二个的 URL，链接与备注对不上号
   const externalHrefStack: string[] = []
+  const isWeChatLink = (href: string) => {
+    try {
+      const url = new URL(href)
+      return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname === 'mp.weixin.qq.com'
+    } catch {
+      return false
+    }
+  }
 
   const baseTextStyle = `font-size: ${fs}px; line-height: ${tn.lineHeight}; letter-spacing: 0.5px; color: ${t.text};`
 
@@ -120,10 +142,18 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
     // 紧跟在图片前的纯文字段：下边距也压成图片间距，避免图文之间"空一行"
     if (tokens[idx].attrGet('data-precedes-image')) {
       const indent = L.indent ? ' text-indent: 2em;' : ''
-      return `<p style="margin: 0 0 ${IMAGE_SPACING_EM}em; ${baseTextStyle} text-align: justify; word-break: break-word;${indent}">`
+      const style = mergeStyle(
+        `margin: 0 0 ${IMAGE_SPACING_EM}em; ${baseTextStyle} text-align: justify; word-break: break-word;${indent}`,
+        imported?.paragraph,
+      )
+      return `<p style="${esc(style)}">`
     }
     const indent = L.indent ? ' text-indent: 2em;' : ''
-    return `<p style="margin: 0 0 ${tn.paraSpacing}em; ${baseTextStyle} text-align: justify; word-break: break-word;${indent}">`
+    const style = mergeStyle(
+      `margin: 0 0 ${tn.paraSpacing}em; ${baseTextStyle} text-align: justify; word-break: break-word;${indent}`,
+      imported?.paragraph,
+    )
+    return `<p style="${esc(style)}">`
   }
   md.renderer.rules.paragraph_close = () => '</p>'
 
@@ -132,6 +162,13 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
     const tag = tokens[idx].tag
 
     if (tag === 'h1') {
+      if (imported?.h1) {
+        return importedHeadingOpen(
+          imported.h1,
+          'margin: 2.4em 0 1.6em;',
+          `font-size: ${fs + 5}px; font-weight: 700; color: ${t.text};`,
+        )
+      }
       if (L.h1 === 'chapter') {
         return `<section style="margin: 2.6em 0 1.8em; text-align: center;"><span style="display: inline-block; padding: 8px 24px; border-top: 2px solid ${t.primary}; border-bottom: 2px solid ${t.primary}; font-size: ${fs + 4}px; font-weight: 700; letter-spacing: 6px; color: ${t.primary};">`
       }
@@ -141,6 +178,13 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
 
     if (tag === 'h2') {
       h2Index += 1
+      if (imported?.h2) {
+        return importedHeadingOpen(
+          imported.h2,
+          'margin: 2.4em 0 1.4em;',
+          `font-size: ${fs + 3}px; font-weight: 700; color: ${t.text};`,
+        )
+      }
       switch (L.h2) {
         case 'bar':
           return `<section style="margin: 2.4em 0 1.4em;"><section style="display: flex; align-items: center;"><span style="flex: none; width: 6px; height: 22px; margin-right: 10px; background: ${t.primary}; border-radius: 3px;"></span><span style="font-size: ${fs + 3}px; font-weight: 700; letter-spacing: 1px; color: ${serif ? t.primary : t.text};">`
@@ -156,6 +200,13 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
     }
 
     if (tag === 'h3') {
+      if (imported?.h3) {
+        return importedHeadingOpen(
+          imported.h3,
+          'margin: 2em 0 1em;',
+          `font-size: ${fs + 1}px; font-weight: 700; color: ${t.text};`,
+        )
+      }
       const color = L.h3 === 'color' ? t.primary : t.text
       return `<section style="margin: 2em 0 1em;"><span style="font-size: ${fs + 1}px; font-weight: 700; color: ${color};">`
     }
@@ -167,11 +218,13 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
     const tag = tokens[idx].tag
 
     if (tag === 'h1') {
+      if (imported?.h1) return '</span></section>'
       if (L.h1 === 'chapter') return '</span></section>'
       return `</span><section style="margin: 12px auto 0; width: 56px; height: 3px; background: ${t.primary}; border-radius: 2px;"></section></section>`
     }
 
     if (tag === 'h2') {
+      if (imported?.h2) return '</span></section>'
       if (L.h2 === 'bar') {
         let progress = ''
         if (L.progress && totalH2 > 1) {
@@ -188,12 +241,20 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
       return '</span></section>'
     }
 
+    if (tag === 'h3' && imported?.h3) return '</span></section>'
     return '</span></section>'
   }
 
   // 引用块：三种形态
   md.renderer.rules.blockquote_open = () => {
     bqDepth += 1
+    if (imported?.quote) {
+      bqParaStyle = mergeStyle(
+        `margin: 0 0 0.6em; font-size: ${fs}px; line-height: ${tn.lineHeight}; color: ${t.text};`,
+        imported.quoteParagraph ?? imported.quote.inner,
+      )
+      return `<section style="${esc(mergeStyle('margin: 1.6em 0;', imported.quote.outer))}">`
+    }
     if (L.quote === 'card') {
       // 中性浅灰卡片（微信默认引用样式）：不走主题色，文字用正文色
       if (L.quoteNeutral) {
@@ -219,6 +280,7 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   }
   md.renderer.rules.blockquote_close = () => {
     bqDepth -= 1
+    if (imported?.quote) return '</section>'
     if (L.quote === 'center') {
       return `<section style="margin-top: 0.2em; font-size: 30px; line-height: 1; color: ${t.primary}; font-family: Georgia, serif;">”</section></section>`
     }
@@ -227,6 +289,9 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
 
   // 加粗：四种形态
   md.renderer.rules.strong_open = () => {
+    if (imported?.strong) {
+      return `<strong style="${esc(mergeStyle('font-weight: 700;', imported.strong))}">`
+    }
     switch (L.strong) {
       case 'color':
         return `<strong style="font-weight: 700; color: ${t.primary};">`
@@ -260,7 +325,7 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   // 链接
   md.renderer.rules.link_open = (tokens: Token[], idx: number) => {
     const href = tokens[idx].attrGet('href') || ''
-    if (href.includes('mp.weixin.qq.com')) {
+    if (isWeChatLink(href)) {
       externalHrefStack.push('') // 占位：内部链接，走标准 </a>
       return `<a href="${esc(href)}" style="color: ${t.primary}; text-decoration: underline;">`
     }
@@ -282,7 +347,9 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   md.renderer.rules.image = (tokens: Token[], idx: number) => {
     const token = tokens[idx]
     const rawSrc = token.attrGet('src') || ''
-    const alt = token.content || ''
+    const rawAlt = token.content || ''
+    // 旧版 Word 导入会给无说明图片补“图片 N”；只对 img:// 占位图清除此历史标记。
+    const alt = rawSrc.startsWith('img://') && /^图片\s*\d+$/.test(rawAlt.trim()) ? '' : rawAlt
 
     if (stripImages) {
       return (
@@ -298,6 +365,14 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
       return (
         `<section style="margin: 0; padding: 20px 16px; text-align: center; background: #f7f7f7; border-radius: 8px; font-size: 13px; color: ${t.muted};">` +
         `「${esc(alt || '图片')}」需要在公众号后台手动补图` +
+        `</section>`
+      )
+    }
+
+    if (rawSrc.startsWith('img://') && !isDisplayableImageDataUri(srcAttr)) {
+      return (
+        `<section style="margin: 0; padding: 20px 16px; text-align: center; background: #f7f7f7; border: 1px dashed #d0d0d0; border-radius: 8px; font-size: 13px; color: ${t.muted};">` +
+        `「${esc(alt || '图片')}」格式无法直接显示，请从图片 ZIP 导出后转为 PNG/JPG 上传` +
         `</section>`
       )
     }
@@ -331,7 +406,7 @@ export function renderMarkdown(src: string, { theme, serif, tuning, images, stri
   const body = md.render(src)
 
   return (
-    `<section style="font-family: ${fontStack}; ${baseTextStyle} word-break: break-word;">` +
+    `<section style="${esc(mergeStyle(`font-family: ${fontStack}; ${baseTextStyle} word-break: break-word;`, imported?.body))}">` +
     body +
     '</section>'
   )

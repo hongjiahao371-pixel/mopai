@@ -21,6 +21,11 @@ describe('normalizeColor', () => {
     expect(normalizeColor('rgba(7,193,96,0.5)')).toBe('#07c160')
   })
 
+  it('透明 rgba 不应被误当成黑色', () => {
+    expect(normalizeColor('rgba(0, 0, 0, 0)')).toBeNull()
+    expect(normalizeColor('rgb(0 0 0 / 0%)')).toBeNull()
+  })
+
   it('拒绝无效值和占位词', () => {
     expect(normalizeColor('transparent')).toBeNull()
     expect(normalizeColor('inherit')).toBeNull()
@@ -204,6 +209,32 @@ describe('extractPreset - 配色与微调', () => {
     const out = extractPreset(html, '测试')
     expect(out!.tuning.fontSize).toBeGreaterThanOrEqual(14)
   })
+
+  it('父级 section 上的正文样式能继承采集，不误判为朴素默认', () => {
+    const html = article(
+      '<section style="font-size:15px;line-height:1.72;color:#243447;font-family:Songti SC,serif">' +
+        '<p style="margin:0 0 1.1em">第一段正文内容足够长。</p>' +
+        '<p style="margin:0 0 1.1em">第二段正文内容足够长。</p>' +
+        '<p style="margin:0 0 1.1em">第三段正文内容足够长。</p>' +
+        '</section>',
+    )
+    const out = extractPreset(html, '测试')
+    expect(out!.plain).toBe(false)
+    expect(out!.preset.text).toBe('#243447')
+    expect(out!.preset.serif).toBe(true)
+    expect(out!.tuning.fontSize).toBe(15)
+    expect(out!.tuning.lineHeight).toBe(1.72)
+  })
+
+  it('标题或加粗文字里的主题色也能作为主色候选', () => {
+    const html = article(
+      '<p style="font-size:16px;color:#333333">正文<strong style="color:#0066cc">关键结论</strong></p>' +
+        '<p style="font-size:16px;color:#333333">更多正文</p>',
+    )
+    const out = extractPreset(html, '测试')
+    expect(out!.preset.primary).toBe('#0066cc')
+    expect(out!.preset.layout.strong).toBe('color')
+  })
 })
 
 describe('extractPreset - plain 判定', () => {
@@ -295,6 +326,29 @@ describe('extractPreset - 引用卡片底色（还原度修复）', () => {
     expect(html).toContain('color: #0a0a0a')
     expect(html).not.toContain('rgba(250, 81, 81')
   })
+
+  it('公众号常见 section 引用卡也能识别为 quote=card', () => {
+    const html = article(
+      '<section style="background:#f3f4f6;border-radius:10px;padding:14px 16px">' +
+        '<p style="font-size:15px;line-height:1.8;color:#555555">这是一段被放在浅灰卡片里的引用内容。</p>' +
+        '</section>' +
+        '<p style="font-size:16px">正文</p>',
+    )
+    const out = extractPreset(html, '测试')
+    expect(out!.preset.layout.quote).toBe('card')
+    expect(out!.preset.layout.quoteNeutral).toBe(true)
+  })
+
+  it('带左边框和段落的 section 优先识别为引用，而不是标题', () => {
+    const html = article(
+      '<section style="border-left:4px solid #999999;padding-left:12px">' +
+        '<p style="font-size:15px">这是一段简短的引用内容。</p>' +
+        '</section>',
+    )
+    const out = extractPreset(html, '测试')
+    expect(out!.preset.layout.quote).toBe('border')
+    expect(out!.preset.layout.h2).toBe('bar')
+  })
 })
 
 describe('extractPreset - 首行缩进采集（还原度修复）', () => {
@@ -320,5 +374,85 @@ describe('extractPreset - 首行缩进采集（还原度修复）', () => {
     const html = article('<p style="font-size:16px">一段正文</p>')
     const out = extractPreset(html, '测试')
     expect(out!.preset.layout.indent).toBe(false)
+  })
+})
+
+describe('extractPreset - 原文元素样式复用', () => {
+  it('隐藏标题及其后代不能污染导入样式', () => {
+    const html = article(
+      '<section style="display:none"><h2 style="height:0;overflow:hidden;color:#ff0000;font-size:24px">隐藏标题</h2></section>' +
+        '<h2 style="color:#126e82;font-size:20px;font-weight:700">正常标题</h2>' +
+        '<p style="font-size:16px;line-height:1.8;color:#333">正常显示且长度足够的正文内容。</p>',
+    )
+    const out = extractPreset(html, '隐藏节点')!
+    const rendered = renderMarkdown('## 应该显示的标题', {
+      theme: out.preset,
+      serif: out.preset.serif,
+      tuning: out.tuning,
+    })
+
+    expect(JSON.stringify(out.preset.importedStyles?.h2)).toContain('rgb(18, 110, 130)')
+    expect(rendered).not.toContain('display: none')
+    expect(rendered).not.toContain('height: 0')
+    expect(rendered).not.toContain('overflow: hidden')
+  })
+
+  it('标题、正文、引用和强调样式进入预设并用于 Markdown 渲染', () => {
+    const html =
+      '<div id="js_content" style="color:#273444;font-family:Optima,sans-serif">' +
+      '<section style="margin:28px 0 18px;padding:7px 12px;border-left:7px solid #123456;background-color:#eef4fa;font-weight:700">' +
+      '<h2 style="margin:0"><span style="font-size:21px;color:#123456;letter-spacing:2px">自定义标题</span></h2></section>' +
+      '<p style="margin:0 0 22px;font-size:17px;line-height:1.75;color:#273444">正文里的重点文字。</p>' +
+      '<blockquote style="margin:20px 0;padding:12px 18px;border:2px solid #789abc;border-radius:3px">' +
+      '<p style="font-size:14px;color:#52606d">引用内容</p></blockquote>' +
+      '<p style="font-size:15px">这里有<strong style="color:#ffffff;background-color:#123456;padding:2px 5px">重点</strong></p>' +
+      '</div>'
+
+    const out = extractPreset(html, '精确样式')!
+    expect(out.preset.importedStyles?.h2?.outer).toContain('border-left: 7px solid')
+    expect(out.preset.importedStyles?.h2?.inner).toContain('font-size: 21px')
+    expect(out.preset.importedStyles?.paragraph).toContain('margin: 0px 0px 22px')
+    expect(out.preset.importedStyles?.quote?.outer).toContain('border: 2px solid')
+    expect(out.preset.importedStyles?.strong).toContain('background-color: rgb(18, 52, 86)')
+
+    const rendered = renderMarkdown('## 新标题\n\n正文内容\n\n> 新引用\n\n这里有**重点**', {
+      theme: out.preset,
+      serif: out.preset.serif,
+      tuning: out.tuning,
+    })
+    expect(rendered).toContain('border-left: 7px solid rgb(18, 52, 86)')
+    expect(rendered).toContain('font-size: 21px')
+    expect(rendered).toContain('border: 2px solid rgb(120, 154, 188)')
+    expect(rendered).toContain('background-color: rgb(18, 52, 86)')
+  })
+
+  it('忽略关注提示，并按视觉层级映射公众号的复杂标题', () => {
+    const html =
+      '<div id="js_content">' +
+      '<p style="margin:16px;text-align:center"><span style="font-size:12px;letter-spacing:2px">点击上方名片</span>' +
+      '<strong><span style="font-size:12px;color:#ff4c00">关注我们</span></strong></p>' +
+      '<h3 style="text-align:right;margin:16px;line-height:2em"><span style="font-size:17px;color:#222;line-height:2em">' +
+      '<span style="font-size:24px;letter-spacing:2px;color:#ff4c00;font-weight:bold;font-style:italic">章节大标题</span>' +
+      '</span></h3>' +
+      '<p style="text-align:justify;margin:16px;line-height:2em"><b><span style="font-size:17px;color:#222">' +
+      '<span style="font-size:17px;letter-spacing:2px;background-color:#ff0000;color:#fff;font-weight:bold">段内小标题</span>' +
+      '</span></b></p>' +
+      '<p style="margin:16px;font-size:15px;line-height:2;letter-spacing:2px">正文里有' +
+      '<b><span style="font-size:15px;letter-spacing:2px;color:#ff4c00;font-weight:bold">橙色重点</span></b>用于提取样式。</p>' +
+      '</div>'
+
+    const out = extractPreset(html, '复杂标题')!
+    expect(out.preset.importedStyles?.h2?.inner).toContain('font-size: 24px')
+    expect(out.preset.importedStyles?.h2?.inner).not.toContain('font-size: 12px')
+    expect(out.preset.importedStyles?.h3?.inner).toContain('background-color: rgb(255, 0, 0)')
+    expect(out.preset.importedStyles?.strong).toContain('color: rgb(255, 76, 0)')
+
+    const rendered = renderMarkdown('## 新章节\n\n### 新小节', {
+      theme: out.preset,
+      serif: out.preset.serif,
+      tuning: out.tuning,
+    })
+    expect(rendered).toContain('font-size: 24px')
+    expect(rendered).toContain('background-color: rgb(255, 0, 0)')
   })
 })

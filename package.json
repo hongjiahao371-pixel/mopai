@@ -5,7 +5,10 @@
   "type": "module",
   "description": "墨排 — Markdown 转公众号排版，纯前端、本地存储、所见即所得",
   "scripts": {
+    "collector:zip": "node scripts/build-collector.mjs",
+    "predev": "npm run collector:zip",
     "dev": "vite",
+    "prebuild": "npm run collector:zip",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

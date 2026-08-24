@@ -1,5 +1,6 @@
 node_modules/
 dist/
+public/mopai-collector.zip
 testdoc/
 .bin/
 *.log

@@ -2,6 +2,7 @@ import mammoth from 'mammoth'
 import TurndownService from 'turndown'
 import { strikethrough, tables } from 'turndown-plugin-gfm'
 import { compressBlob, uint8ToBase64 } from './imageCompress'
+import { isDisplayableImageMime } from './imageDataUri'
 
 export { compressBlob } from './imageCompress'
 
@@ -15,8 +16,16 @@ export interface DocxImportResult {
   totalImageBytes: number
   /** 因单图过大被熔断、未内嵌的图片数量（预览中显示为空白占位） */
   droppedImages: number
+  /** 已保留原文件、但浏览器和公众号不能直接显示的图片数量（如 EMF/WMF） */
+  unsupportedImages: number
   /** mammoth 的解析告警（不认识的样式等），仅供排查 */
   warnings: string[]
+}
+
+interface ExtractedMarkdownImages {
+  markdown: string
+  images: Record<string, string>
+  imageCount: number
 }
 
 /** 公众号正文图片显示宽度上限，超过的缩放 */
@@ -29,6 +38,23 @@ const PLACEHOLDER_PIXEL =
 /** data URI 长度换算成原始字节的估算值（base64 膨胀约 4/3） */
 function estimateBytes(dataUri: string): number {
   return Math.round(dataUri.length * 0.75)
+}
+
+/** 把 Markdown 内嵌图片移入映射表；没有原始 alt 时不制造“图片 N”图注。 */
+export function extractMarkdownImages(rawMarkdown: string): ExtractedMarkdownImages {
+  const images: Record<string, string> = {}
+  let imageCount = 0
+  const markdown = rawMarkdown
+    .replace(/!\[([^\]]*)\]\((data:image\/[^)\s]+)\)/g, (_match, alt: string, src: string) => {
+      imageCount += 1
+      const key = `img://${imageCount}`
+      images[key] = src
+      return `![${alt}](${key})`
+    })
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  return { markdown, images, imageCount }
 }
 
 /** mammoth 的图片对象：d.ts 没标全，这里补上我们用的二进制读取方法 */
@@ -79,6 +105,7 @@ function promoteTableHeaders(html: string): string {
 export async function docxToMarkdown(file: File): Promise<DocxImportResult> {
   const arrayBuffer = await file.arrayBuffer()
   let droppedImages = 0
+  let unsupportedImages = 0
 
   const { value: html, messages } = await mammoth.convertToHtml(
     { arrayBuffer },
@@ -107,6 +134,10 @@ export async function docxToMarkdown(file: File): Promise<DocxImportResult> {
         if (img.contentType === 'image/gif') {
           return { src: `data:image/gif;base64,${uint8ToBase64(bytes)}` }
         }
+        if (!isDisplayableImageMime(img.contentType)) {
+          unsupportedImages += 1
+          return { src: `data:${img.contentType};base64,${uint8ToBase64(bytes)}` }
+        }
         const compressed = await compressBlob(new Blob([bytes as BlobPart], { type: img.contentType }))
         return { src: compressed }
       }),
@@ -124,24 +155,15 @@ export async function docxToMarkdown(file: File): Promise<DocxImportResult> {
   const rawMd = td.turndown(promoteTableHeaders(html))
 
   // 图片换成占位符，data URI 存进映射表
-  const images: Record<string, string> = {}
-  let n = 0
-  const markdown = rawMd
-    .replace(/!\[([^\]]*)\]\((data:image\/[^)\s]+)\)/g, (_m, alt: string, src: string) => {
-      n += 1
-      const key = `img://${n}`
-      images[key] = src
-      return `![${alt || `图片 ${n}`}](${key})`
-    })
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
+  const { markdown, images, imageCount } = extractMarkdownImages(rawMd)
 
   return {
     markdown,
     images,
-    imageCount: n,
+    imageCount,
     totalImageBytes: Object.values(images).reduce((sum, uri) => sum + estimateBytes(uri), 0),
     droppedImages,
+    unsupportedImages,
     warnings: messages.map((m) => m.message),
   }
 }

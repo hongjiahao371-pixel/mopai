@@ -14,6 +14,7 @@ import {
   persistCustomPresets,
   persistLastPresetId,
   persistTuning,
+  upsertImportedPreset,
 } from '@/lib/presets'
 
 /**
@@ -76,7 +77,7 @@ export function usePresetState() {
   /** 导入解析出来的整套样式（配色 + 骨架 + 微调），保存并自动套用 */
   const importStyle = useCallback(
     (p: StylePreset, t: Tuning) => {
-      const next = [...customPresets, p]
+      const next = upsertImportedPreset(customPresets, p)
       setCustomPresets(next)
       persistCustomPresets(next)
       updateTuning(t)

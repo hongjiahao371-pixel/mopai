@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import Toolbar from '@/sections/Toolbar'
 import EditorPane from '@/sections/EditorPane'
@@ -16,7 +16,7 @@ import '../App.css'
 
 export default function Home() {
   // 状态层：每个 hook 负责一个独立关注点
-  const { markdown, setMarkdown, savedAt } = useDraft()
+  const { markdown, setMarkdown, savedAt, saveFailed } = useDraft()
   const { imageMap, setImageMap } = useImageMap(markdown)
   const presetState = usePresetState()
   const { preset, serif, tuning } = presetState
@@ -30,10 +30,9 @@ export default function Home() {
   const hasImages = Object.keys(imageMap).length > 0
 
   // 复制策略
-  const previewRef = useRef<HTMLDivElement>(null)
   const copyDeps = { html, markdown, imageMap, preset, serif, tuning }
   const { copied, copy, copyWithoutImages, copyCompactImages, exportImages } =
-    useCopyStrategies(previewRef)
+    useCopyStrategies()
 
   // docx 导入
   const { importDocx, importing } = useDocxImport({
@@ -63,6 +62,13 @@ export default function Home() {
 
   // 移动端视图切换
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
+
+  const resetSample = () => {
+    const hasContent = markdown.trim().length > 0 && markdown !== SAMPLE_MARKDOWN
+    if (hasContent && !window.confirm('恢复示例将覆盖当前草稿，确定继续吗？')) return
+    setMarkdown(SAMPLE_MARKDOWN)
+    setImageMap({})
+  }
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-white">
@@ -112,11 +118,12 @@ export default function Home() {
             value={markdown}
             onChange={setMarkdown}
             savedAt={savedAt}
-            onResetSample={() => setMarkdown(SAMPLE_MARKDOWN)}
+            saveFailed={saveFailed}
+            onResetSample={resetSample}
           />
         </div>
         <div className={`min-h-0 ${mobileView === 'preview' ? 'block' : 'hidden'} md:block`}>
-          <PreviewPane ref={previewRef} html={html} />
+          <PreviewPane html={html} />
         </div>
       </main>
 

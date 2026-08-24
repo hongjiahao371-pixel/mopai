@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 import { clearImageMap, loadImageMap } from '@/lib/imagedb'
 import { loadDraft } from '@/lib/presets'
-
-const IDB_BUDGET = 20 * 1024 * 1024 // 20MB，超出就放弃恢复、提示用户去后台补图
 
 /**
  * docx 导入的图片映射（img://N → base64）。
@@ -20,12 +17,6 @@ export function useImageMap(markdown: string) {
     if (!draft || !draft.includes('img://')) return
     loadImageMap().then((map) => {
       if (!map || Object.keys(map).length === 0) return
-      const totalChars = Object.values(map).reduce((sum, uri) => sum + uri.length, 0)
-      if (totalChars > IDB_BUDGET) {
-        clearImageMap()
-        toast.warning('上次导入的图片体积过大已释放，请在公众号后台手动补图')
-        return
-      }
       setImageMap(map)
     })
   }, [])

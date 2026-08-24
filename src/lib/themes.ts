@@ -33,12 +33,32 @@ export interface WxTheme {
   muted: string
 }
 
+export interface ImportedBlockStyle {
+  /** 承载边框、背景、间距和布局的外层样式 */
+  outer: string
+  /** 承载字号、字重、颜色等文字样式 */
+  inner?: string
+}
+
+/** 从原文代表性元素提取的安全内联样式，优先于固定骨架渲染。 */
+export interface ImportedStyleOverrides {
+  body?: string
+  paragraph?: string
+  h1?: ImportedBlockStyle
+  h2?: ImportedBlockStyle
+  h3?: ImportedBlockStyle
+  quote?: ImportedBlockStyle
+  quoteParagraph?: string
+  strong?: string
+}
+
 /** 一套完整的排版预设 = 配色 + 字体性格 + 排版骨架 */
 export interface StylePreset extends WxTheme {
   /** true = 衬线（宋体系），false = 黑体（无衬线） */
   serif: boolean
   builtin: boolean
   layout: LayoutStyle
+  importedStyles?: ImportedStyleOverrides
 }
 
 /** 从主色推导浅色底（默认 8% 透明度） */

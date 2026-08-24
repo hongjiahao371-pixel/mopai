@@ -1,8 +1,10 @@
-import { useState, type RefObject } from 'react'
+import { useState } from 'react'
 import JSZip from 'jszip'
 import { toast } from 'sonner'
+import { htmlToPlainText, writeWeChatClipboard } from '@/lib/clipboard'
 import { renderMarkdown } from '@/lib/md2html'
 import { compressBlob } from '@/lib/imageCompress'
+import { parseImageDataUri } from '@/lib/imageDataUri'
 import type { StylePreset, Tuning } from '@/lib/themes'
 
 const COPIED_RESET_MS = 2000
@@ -24,10 +26,9 @@ interface CopyDeps {
  * 三种复制模式：默认 / 不带图 / 流畅优先。
  * 加上图片 zip 导出，文件名对应占位框编号。
  *
- * 默认复制用 execCommand('copy')（选中预览 DOM）—— 粘贴到公众号后台
- * 兼容性最好；ClipboardItem 在某些浏览器 / 安全上下文下会失败。
+ * 默认优先写入 text/html 富文本；不支持 ClipboardItem 时再退回到 DOM 选择复制。
  */
-export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) {
+export function useCopyStrategies() {
   const [copied, setCopied] = useState(false)
 
   const flashCopied = () => {
@@ -35,37 +36,9 @@ export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) 
     setTimeout(() => setCopied(false), COPIED_RESET_MS)
   }
 
-  /** 默认：带图复制，走 DOM 选中 + execCommand，公众号粘贴最稳 */
+  /** 默认：带图复制，直接写入公众号友好的富文本 HTML */
   const copy = async ({ html, markdown }: CopyDeps) => {
-    const node = previewRef.current
-    if (!node) return
-
-    const selection = window.getSelection()
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    selection?.removeAllRanges()
-    selection?.addRange(range)
-    let ok = false
-    try {
-      ok = document.execCommand('copy')
-    } catch {
-      ok = false
-    }
-    selection?.removeAllRanges()
-
-    if (!ok) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            'text/html': new Blob([html], { type: 'text/html' }),
-            'text/plain': new Blob([markdown], { type: 'text/plain' }),
-          }),
-        ])
-        ok = true
-      } catch {
-        ok = false
-      }
-    }
+    const ok = await writeWeChatClipboard(html, htmlToPlainText(html) || markdown)
 
     if (ok) {
       flashCopied()
@@ -86,12 +59,8 @@ export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) 
       stripImages: true,
     })
     try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'text/html': new Blob([stripped], { type: 'text/html' }),
-          'text/plain': new Blob([markdown], { type: 'text/plain' }),
-        }),
-      ])
+      const ok = await writeWeChatClipboard(stripped, htmlToPlainText(stripped) || markdown)
+      if (!ok) throw new Error('copy failed')
       flashCopied()
       toast.success('已复制（图片为占位框），到公众号后台粘贴后对号上传图片')
     } catch {
@@ -124,12 +93,8 @@ export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) 
         tuning,
         images: compactMap,
       })
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'text/html': new Blob([compactHtml], { type: 'text/html' }),
-          'text/plain': new Blob([markdown], { type: 'text/plain' }),
-        }),
-      ])
+      const ok = await writeWeChatClipboard(compactHtml, htmlToPlainText(compactHtml) || markdown)
+      if (!ok) throw new Error('copy failed')
       flashCopied()
       toast.success('已复制（流畅优先），图片已进一步压缩', {
         description: '粘贴后公众号仍会逐张上传图片，请等转圈完成',
@@ -148,12 +113,17 @@ export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) 
     }
     try {
       const zip = new JSZip()
+      let exportedCount = 0
       for (const [key, uri] of entries) {
         const num = key.replace('img://', '')
-        const m = uri.match(/^data:image\/(\w+);base64,(.*)$/s)
-        if (!m) continue
-        const ext = m[1] === 'jpeg' ? 'jpg' : m[1]
-        zip.file(`图片${num}.${ext}`, m[2], { base64: true })
+        const parsed = parseImageDataUri(uri)
+        if (!parsed) continue
+        zip.file(`图片${num}.${parsed.extension}`, parsed.base64, { base64: true })
+        exportedCount += 1
+      }
+      if (exportedCount === 0) {
+        toast.error('没有识别到可导出的图片数据')
+        return
       }
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
@@ -161,8 +131,11 @@ export function useCopyStrategies(previewRef: RefObject<HTMLDivElement | null>) 
       a.href = url
       a.download = '公众号图片.zip'
       a.click()
-      URL.revokeObjectURL(url)
-      toast.success(`已导出 ${entries.length} 张图片，文件名对应占位框编号`)
+      setTimeout(() => URL.revokeObjectURL(url), 0)
+      toast.success(`已导出 ${exportedCount} 张图片，文件名对应占位框编号`)
+      if (exportedCount < entries.length) {
+        toast.warning(`${entries.length - exportedCount} 张图片数据无法识别，未写入 ZIP`)
+      }
     } catch {
       toast.error('导出失败，请重试')
     }

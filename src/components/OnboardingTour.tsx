@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { X, ChevronRight, ChevronLeft, Sparkles } from 'lucide-react'
 
@@ -57,7 +57,7 @@ const STEPS: TourStep[] = [
 
 const STORAGE_KEY = 'mopai-tour-completed'
 
-export function isTourCompleted(): boolean {
+function isTourCompleted(): boolean {
   try {
     return localStorage.getItem(STORAGE_KEY) === '1'
   } catch {
@@ -65,17 +65,9 @@ export function isTourCompleted(): boolean {
   }
 }
 
-export function markTourCompleted() {
+function markTourCompleted() {
   try {
     localStorage.setItem(STORAGE_KEY, '1')
-  } catch {
-    // ignore
-  }
-}
-
-export function resetTour() {
-  try {
-    localStorage.removeItem(STORAGE_KEY)
   } catch {
     // ignore
   }
@@ -99,11 +91,11 @@ export default function OnboardingTour() {
 
   // 每一步切换后重新计算目标位置
   useEffect(() => {
-    if (!open || !step.target) {
-      setRect(null)
-      return
-    }
     const update = () => {
+      if (!open || !step.target) {
+        setRect(null)
+        return
+      }
       const el = document.querySelector(step.target)
       if (el) {
         const r = el.getBoundingClientRect()
@@ -219,9 +211,7 @@ interface TourCardProps {
 }
 
 function TourCard({ step, stepIndex, total, rect, onNext, onPrev, onClose, isLast }: TourCardProps) {
-  const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
-
-  useEffect(() => {
+  const pos = useMemo(() => {
     const vw = window.innerWidth
     const vh = window.innerHeight
     const cardW = 320
@@ -273,7 +263,7 @@ function TourCard({ step, stepIndex, total, rect, onNext, onPrev, onClose, isLas
     left = Math.max(8, Math.min(left, vw - cardW - 8))
     top = Math.max(8, Math.min(top, vh - cardH - 8))
 
-    setPos({ left, top })
+    return { left, top }
   }, [rect, step.placement])
 
   return (

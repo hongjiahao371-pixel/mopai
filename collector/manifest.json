@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "墨排采集器",
+  "short_name": "墨排采集器",
+  "version": "0.1.0",
+  "description": "从当前微信公众号文章采集真实正文和内联排版，交给墨排解析。",
+  "action": {
+    "default_title": "采集到墨排",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "host_permissions": ["https://mp.weixin.qq.com/*"]
+}

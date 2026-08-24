@@ -7,11 +7,13 @@ interface EditorPaneProps {
   onChange: (value: string) => void
   /** 最近一次自动保存的时间，为 null 表示还没保存过 */
   savedAt?: Date | null
+  /** 浏览器拒绝或无法写入草稿存储 */
+  saveFailed?: boolean
   /** 恢复示例文档 */
   onResetSample?: () => void
 }
 
-export default function EditorPane({ value, onChange, savedAt, onResetSample }: EditorPaneProps) {
+export default function EditorPane({ value, onChange, savedAt, saveFailed, onResetSample }: EditorPaneProps) {
   // 让 Tab 键插入两个空格，而不是切换焦点
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -31,7 +33,7 @@ export default function EditorPane({ value, onChange, savedAt, onResetSample }: 
   )
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-zinc-50 data-tour=editor">
+    <div className="flex h-full min-h-0 flex-col bg-zinc-50" data-tour="editor">
       <div className="flex flex-none items-center gap-2 border-b border-zinc-200 px-4 py-2 text-xs text-zinc-500">
         <PencilLine className="h-3.5 w-3.5" />
         Markdown 编辑区
@@ -40,6 +42,7 @@ export default function EditorPane({ value, onChange, savedAt, onResetSample }: 
             · 已自动保存 {savedAt.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
           </span>
         )}
+        {saveFailed && <span className="font-medium text-red-600">· 保存失败，请先复制备份</span>}
         <span className="ml-auto" />
         {onResetSample && (
           <Tooltip>
