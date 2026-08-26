@@ -171,12 +171,26 @@ export function htmlToPlainText(html: string): string {
     .trim()
 }
 
-function copyViaSelection(fragment: string): boolean {
+/**
+ * execCommand 兜底复制。必须拦截 copy 事件并用 clipboardData.setData
+ * 写入干净的 HTML——否则 WebKit/Safari 会把选中内容按「完整计算样式」
+ * 重新序列化（每个元素 40+ 条声明，含一堆 -webkit-* 属性），
+ * 微信保存/发布时会把这种 style 整串剥掉，排版全部丢失。
+ * 详见 2026-08-26 发布样式丢失排查。
+ */
+function copyViaSelection(fragment: string, payload: string, plain: string): boolean {
   const host = document.createElement('div')
   host.setAttribute('contenteditable', 'true')
   host.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 1px; height: 1px; overflow: hidden;'
   host.innerHTML = fragment
   document.body.appendChild(host)
+
+  const onCopy = (event: ClipboardEvent) => {
+    event.preventDefault()
+    event.clipboardData?.setData('text/html', payload)
+    event.clipboardData?.setData('text/plain', plain)
+  }
+  document.addEventListener('copy', onCopy)
 
   const selection = window.getSelection()
   const range = document.createRange()
@@ -191,6 +205,7 @@ function copyViaSelection(fragment: string): boolean {
     ok = false
   }
 
+  document.removeEventListener('copy', onCopy)
   selection?.removeAllRanges()
   host.remove()
   return ok
@@ -215,5 +230,5 @@ export async function writeWeChatClipboard(html: string, plainText?: string): Pr
     }
   }
 
-  return copyViaSelection(fragment)
+  return copyViaSelection(fragment, payload, plain)
 }
