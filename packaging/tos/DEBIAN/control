@@ -1,0 +1,14 @@
+Package: mopai
+Version: 1.0.0
+Architecture: amd64
+Section: utils
+Priority: optional
+Maintainer: jvsheng <1981940361@qq.com>
+Depends: libc6 (>= 2.34), systemd
+Description: Local-first Markdown typesetting workbench for WeChat Official Accounts
+ Mopai WeChat Formatter is a local-first Markdown typesetting workbench built
+ for WeChat Official Account creators. Ships 8 curated themes and custom colour
+ presets, WYSIWYG live preview, automatic CJK/Latin spacing, Word (.docx)
+ drag-in parsing, article style reverse-engineering, three clipboard copy
+ strategies and bundled image export. Access is protected by a password set on
+ first launch; drafts stay in the browser.

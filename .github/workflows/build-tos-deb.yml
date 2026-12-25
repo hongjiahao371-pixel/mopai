@@ -1,0 +1,257 @@
+name: Build TOS 7 .deb (x86_64 + aarch64)
+
+on:
+  push:
+    branches:
+      - tos
+    tags:
+      - "tos-v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "可选：填写则发布到该 Release Tag（留空则不发布）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-tos-deb:
+    name: Build & validate TOS 7 packages
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packaging/tos/server/go.mod
+          cache: false
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            file curl jq ca-certificates fonts-noto-cjk
+
+      - name: Front-end test & build
+        run: |
+          npm ci
+          npm test
+          npm run build
+          test -f dist/index.html || { echo "dist/index.html missing"; exit 1; }
+          test -f dist/mopai-collector.zip || { echo "dist/mopai-collector.zip missing"; exit 1; }
+          echo "Front-end build OK:"
+          ls -la dist | head -40
+
+      - name: Go server test & static cross-compile
+        run: |
+          set -euo pipefail
+          ( cd packaging/tos/server && go test -race ./... && go vet ./... )
+          mkdir -p /tmp/tos-build/gobin
+          ( cd packaging/tos/server && \
+            CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -o /tmp/tos-build/gobin/mopai-x86_64 . && \
+            CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "-s -w" -o /tmp/tos-build/gobin/mopai-aarch64 . )
+          file /tmp/tos-build/gobin/mopai-x86_64
+          file /tmp/tos-build/gobin/mopai-aarch64
+          file /tmp/tos-build/gobin/mopai-x86_64 | grep -q "x86-64" || { echo "x86_64 binary arch mismatch"; exit 1; }
+          file /tmp/tos-build/gobin/mopai-aarch64 | grep -q "ARM aarch64" || { echo "aarch64 binary arch mismatch"; exit 1; }
+
+      - name: Package dual-architecture .deb
+        run: |
+          python3 packaging/tos/build_tos_deb.py \
+            --platforms x86_64 aarch64 \
+            --go-bin-dir /tmp/tos-build/gobin \
+            --site-dir "$GITHUB_WORKSPACE/dist" \
+            --out-dir dist/tos
+
+      - name: Run official TOSAppSelfTestingTool
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tos-tool
+          curl -fsSL -o /tmp/tos-tool/TOSAppSelfTestingTool \
+            https://github.com/terramaster-tos/tos-app-pkg-tools/releases/download/v1.0.3-beta/TOSAppSelfTestingTool_amd64
+          chmod +x /tmp/tos-tool/TOSAppSelfTestingTool
+          for deb in dist/tos/mopai_x86_64.deb dist/tos/mopai_aarch64.deb; do
+            echo "=== Self-testing: ${deb} ==="
+            /tmp/tos-tool/TOSAppSelfTestingTool -c "${deb}"
+          done
+
+      - name: End-to-end smoke test with Playwright screenshots
+        env:
+          MOPAI_SMOKE_PORT: "18310"
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tos-smoke/data /tmp/tos-smoke/screenshots
+          chmod 700 /tmp/tos-smoke/data
+
+          MOPAI_ADDR="127.0.0.1:${MOPAI_SMOKE_PORT}" \
+          MOPAI_SITE_DIR="$GITHUB_WORKSPACE/dist" \
+          MOPAI_DATA_DIR=/tmp/tos-smoke/data \
+            /tmp/tos-build/gobin/mopai-x86_64 > /tmp/tos-smoke/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+
+          BASE="http://127.0.0.1:${MOPAI_SMOKE_PORT}"
+          for i in $(seq 1 40); do
+            if curl -fsS "${BASE}/api/health" > /dev/null 2>&1; then break; fi
+            sleep 0.25
+          done
+
+          echo "--- /api/health (pre-setup) ---"
+          HEALTH="$(curl -fsS "${BASE}/api/health")"
+          echo "${HEALTH}"
+          echo "${HEALTH}" | jq -e '.ok == true and .version == "1.0.0" and .initialized == false' > /dev/null \
+            || { echo "unexpected health payload"; exit 1; }
+
+          echo "--- unauthenticated /api/article must be 401 ---"
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/api/article?url=https://mp.weixin.qq.com/s/test")"
+          echo "HTTP ${CODE}"
+          [ "${CODE}" = "401" ] || { echo "expected 401"; exit 1; }
+
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+          cat > /tmp/tos-smoke/shots.mjs <<'EOF'
+          import { chromium } from 'playwright';
+
+          const BASE = process.env.SMOKE_BASE;
+          const OUT = process.env.SMOKE_OUT;
+          const PASSWORD = 'MopaiTest!2026';
+
+          const browser = await chromium.launch();
+          const context = await browser.newContext({
+            viewport: { width: 1280, height: 800 },
+            deviceScaleFactor: 2,
+          });
+          const page = await context.newPage();
+
+          await page.goto(BASE, { waitUntil: 'networkidle' });
+          await page.waitForSelector('#auth-form', { state: 'visible' });
+          await page.waitForSelector('#auth-mode-title', { state: 'visible' });
+          await page.waitForTimeout(600);
+          await page.screenshot({ path: `${OUT}/01-first-run-setup.png` });
+
+          await page.fill('#auth-password', PASSWORD);
+          await page.click('#auth-submit');
+          await page.waitForFunction(() => !document.getElementById('auth-form'), null, { timeout: 30000 });
+          await page.waitForLoadState('networkidle');
+          await page.waitForTimeout(1200);
+
+          // 关闭可能自动弹出的 OnboardingTour 新手引导，展示纯净主界面
+          for (const label of ['跳过', 'Skip', '关闭', 'Close', '知道了', '开始使用', '完成']) {
+            const btn = page.getByRole('button', { name: label }).first();
+            if (await btn.count() > 0 && await btn.isVisible().catch(() => false)) {
+              await btn.click().catch(() => {});
+              await page.waitForTimeout(400);
+            }
+          }
+          await page.keyboard.press('Escape').catch(() => {});
+          await page.waitForTimeout(1000);
+          await page.screenshot({ path: `${OUT}/02-mopai-editor.png` });
+
+          // 切换到「国风朱砂」或「商务蓝」主题
+          const candidates = ['国风朱砂', '商务蓝', '经典绿'];
+          let switched = false;
+          for (const name of candidates) {
+            const trigger = page.getByText(name, { exact: false }).first();
+            if (await trigger.count() === 0) continue;
+            await trigger.click({ timeout: 5000 }).catch(() => {});
+            await page.waitForTimeout(900);
+            const option = page.getByRole('button', { name: new RegExp(name) }).first();
+            if (await option.count() > 0 && await option.isVisible().catch(() => false)) {
+              await option.click().catch(() => {});
+              switched = true;
+            }
+            await page.waitForTimeout(1200);
+            if (switched) break;
+          }
+          await page.screenshot({ path: `${OUT}/03-mopai-themes.png` });
+
+          await browser.close();
+          console.log('screenshots written to', OUT);
+          EOF
+
+          SMOKE_BASE="${BASE}" SMOKE_OUT=/tmp/tos-smoke/screenshots \
+            node /tmp/tos-smoke/shots.mjs
+
+          ls -la /tmp/tos-smoke/screenshots
+
+          echo "--- auth.json mode must be 0600 ---"
+          MODE="$(stat -c '%a' /tmp/tos-smoke/data/auth.json)"
+          echo "auth.json mode = ${MODE}"
+          [ "${MODE}" = "600" ] || { echo "expected 0600"; exit 1; }
+
+          echo "--- duplicate setup must be 409 ---"
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{"password":"MopaiTest!2026"}' "${BASE}/api/auth/setup")"
+          echo "HTTP ${CODE}"
+          [ "${CODE}" = "409" ] || { echo "expected 409"; exit 1; }
+
+          echo "--- unauthorized /api/article must be 401 ---"
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' "${BASE}/api/article?url=https://mp.weixin.qq.com/s/test")"
+          echo "HTTP ${CODE}"
+          [ "${CODE}" = "401" ] || { echo "expected 401"; exit 1; }
+
+          echo "--- login then fetch collector zip ---"
+          curl -fsS -c /tmp/tos-smoke/cookies.txt -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{"password":"MopaiTest!2026"}' "${BASE}/api/auth/login" > /dev/null
+
+          CODE="$(curl -s -o /tmp/tos-smoke/collector.zip -w '%{http_code}' \
+            -b /tmp/tos-smoke/cookies.txt "${BASE}/mopai-collector.zip")"
+          echo "HTTP ${CODE}"
+          [ "${CODE}" = "200" ] || { echo "expected 200"; exit 1; }
+          head -c 2 /tmp/tos-smoke/collector.zip | grep -q 'PK' || { echo "not a valid ZIP"; exit 1; }
+          echo "collector zip OK"
+
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+            -b /tmp/tos-smoke/cookies.txt \
+            "${BASE}/api/article?url=https%3A%2F%2Fexample.com%2F")"
+          echo "authorized non-weixin article -> HTTP ${CODE}"
+          [ "${CODE}" = "400" ] || { echo "expected 400"; exit 1; }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopai-tos-deb
+          if-no-files-found: error
+          path: |
+            dist/tos/mopai_x86_64.deb
+            dist/tos/mopai_aarch64.deb
+            dist/tos/SHA256SUMS
+            /tmp/tos-smoke/screenshots/*.png
+
+      - name: Publish GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/tos-v')
+          || github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "Publishing release ${TAG}"
+          gh release create "${TAG}" \
+            --latest=false \
+            --title "Mopai for TerraMaster TOS 7 ${TAG}" \
+            --notes "墨排公众号排版 TOS 7 原生双架构安装包（x86_64 / aarch64）。首次打开设置访问口令，同一浏览器 30 天免重复登录。" \
+            dist/tos/mopai_x86_64.deb \
+            dist/tos/mopai_aarch64.deb \
+            dist/tos/SHA256SUMS

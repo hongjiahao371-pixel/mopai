@@ -1,0 +1,38 @@
+[Unit]
+Description=Mopai WeChat Formatter Service (Local-first Markdown typesetting workbench)
+After=network.target
+StartLimitBurst=3
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=mopai
+Group=mopai
+WorkingDirectory=/usr/local/mopai
+ExecStart=/usr/local/mopai/bin/mopai
+EnvironmentFile=/usr/local/mopai/mopai.env
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+# Mandatory TOS 7 security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# Writable runtime directories on data volume
+ReadWritePaths=/usr/local/mopai/data /usr/local/mopai/logs
+
+# Resource boundaries (static Go binary serving the prebuilt front-end)
+MemoryMax=512M
+CPUQuota=150%
+LimitNOFILE=65536
+LimitNPROC=128
+
+[Install]
+WantedBy=multi-user.target

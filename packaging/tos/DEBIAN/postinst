@@ -1,0 +1,43 @@
+#!/bin/bash
+set -e
+
+APPID="mopai"
+APP_DIR="/usr/local/${APPID}"
+DATA_DIR="${APP_DIR}/data"
+LOG_DIR="${APP_DIR}/logs"
+
+mkdir -p "${DATA_DIR}" "${LOG_DIR}" 2>/dev/null || true
+
+# Ensure metadata and executable permissions conform to TOS 7 specification (§10.4)
+chmod 755 "${APP_DIR}" "${APP_DIR}/bin" "${APP_DIR}/bin/${APPID}" 2>/dev/null || true
+chmod 644 "${APP_DIR}/config.ini" 2>/dev/null || true
+chmod 644 "${APP_DIR}/${APPID}.lang" 2>/dev/null || true
+chmod 644 "${APP_DIR}/${APPID}.env" 2>/dev/null || true
+chmod 644 "${APP_DIR}/images/icons/${APPID}.svg" 2>/dev/null || true
+chmod 644 "${APP_DIR}/init.d/${APPID}.service" 2>/dev/null || true
+chmod 644 "${APP_DIR}/webui.bz2" 2>/dev/null || true
+
+# NOTE: webui.bz2 only exists to satisfy the TOSAppSelfTestingTool [F22] WebUI
+# template check. It MUST NOT be extracted into site/, because site/ already
+# ships the real Vite-built Mopai front-end from the package payload.
+
+# Ensure dedicated non-root ownership and protect persisted credentials
+chown -R "${APPID}:${APPID}" "${APP_DIR}" 2>/dev/null || true
+chmod 700 "${DATA_DIR}" 2>/dev/null || true
+chmod 750 "${LOG_DIR}" 2>/dev/null || true
+
+case "$1" in
+    configure)
+        if [ -n "$2" ]; then
+            echo "${APPID}: upgrading from version $2 (preserving data and access password)..."
+        fi
+        systemctl daemon-reload 2>/dev/null || true
+        systemctl enable "${APPID}.service" 2>/dev/null || true
+        systemctl start "${APPID}.service" 2>/dev/null || true
+        ;;
+    *)
+        ;;
+esac
+
+echo "${APPID} installed successfully."
+exit 0

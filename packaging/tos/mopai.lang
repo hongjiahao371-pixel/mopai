@@ -1,0 +1,181 @@
+[zh-cn]
+name = "墨排公众号排版"
+auth = "jvsheng"
+descript = "专为微信公众号创作者打造的本地优先 Markdown 排版工作台。内置 8 套精选排版风格与自定义换色预设，支持所见即所得实时预览、中英文自动盘古留白、Word (.docx) 图文一键拖入解析、粘贴公众号文章链接反推排版样式、三种剪贴板复制策略与配图打包导出。首次打开设置访问口令后同一浏览器 30 天免重复登录，文稿保存在浏览器本地，隐私安全。"
+release_note = "1. 首个铁威马 TOS 7 原生双架构（x86_64 / aarch64）正式版，纯标准库静态 Go 服务端，零第三方依赖。2. 首次打开自动进入水墨风初始化页设置访问口令，口令以 SHA-256 十万次迭代摘要落盘（0600），绝不明文保存。3. 登录会话采用 HMAC-SHA256 签名 Cookie，同一浏览器 30 天内免重复登录。"
+important = "首次打开会要求设置访问口令，请务必牢记；口令与文稿均不上传云端。若遗忘口令，可在 NAS 上删除 /usr/local/mopai/data/auth.json 后重新设置。"
+
+[zh-hk]
+name = "墨排公眾號排版"
+auth = "jvsheng"
+descript = "專為微信公眾號創作者打造的本地優先 Markdown 排版工作台。內建 8 套精選排版風格與自訂換色預設，支援所見即所得即時預覽、中英文自動盤古留白、Word (.docx) 圖文一鍵拖入解析、貼上公眾號文章連結反推排版樣式、三種剪貼簿複製策略與配圖打包匯出。首次開啟設定存取口令後同一瀏覽器 30 天免重複登入，文稿儲存在瀏覽器本機，隱私安全。"
+release_note = "1. 首個 TerraMaster TOS 7 原生雙架構（x86_64 / aarch64）正式版，純標準庫靜態 Go 服務端。2. 首次開啟設定存取口令，口令以 SHA-256 十萬次迭代摘要落盤（0600）。3. 登入工作階段採用 HMAC-SHA256 簽章 Cookie，30 天免重複登入。"
+important = "首次開啟會要求設定存取口令，請務必牢記；口令與文稿均不上傳雲端。"
+
+[en-us]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "A local-first Markdown typesetting workbench built for WeChat Official Account creators. Ships 8 curated themes and custom colour presets, WYSIWYG live preview, automatic CJK/Latin spacing, one-drag Word (.docx) text and image parsing, style reverse-engineering from a pasted article link, three clipboard copy strategies and bundled image export. Set an access password on first launch and stay signed in for 30 days; drafts live in your browser only."
+release_note = "1. First native TerraMaster TOS 7 release (x86_64 / aarch64) powered by a static, dependency-free Go server. 2. First launch shows an ink-wash setup page; the password is stored as a 100,000-round SHA-256 digest with 0600 mode, never in plain text. 3. Sessions use HMAC-SHA256 signed cookies with a 30-day lifetime."
+important = "You set the access password on first launch and it is never uploaded. If you forget it, remove /usr/local/mopai/data/auth.json on the NAS and set a new one."
+
+[ko-kr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat 공식 계정 작성자를 위한 로컬 우선 Markdown 조판 워크벤치입니다. 엄선된 8가지 테마와 사용자 지정 색상 프리셋, 실시간 미리보기, 중영문 자동 공백, Word (.docx) 드래그 파싱, 기사 링크 기반 스타일 역추론, 세 가지 클립보드 복사 전략, 이미지 번들 내보내기를 지원합니다."
+release_note = "1. 최초의 네이티브 TerraMaster TOS 7 릴리스(x86_64 / aarch64), 의존성 없는 정적 Go 서버. 2. 첫 실행 시 접근 비밀번호를 설정하며 SHA-256 10만 회 반복 해시로 저장(0600). 3. HMAC-SHA256 서명 쿠키로 30일 동안 로그인 유지."
+important = ""
+
+[ja-jp]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat 公式アカウント制作者のためのローカル優先 Markdown 組版ワークベンチです。厳選された 8 種類のテーマとカスタム配色プリセット、WYSIWYG リアルタイムプレビュー、日英自動空白、Word (.docx) のドラッグ＆ドロップ解析、記事リンクからのスタイル逆算、3 種類のクリップボードコピー方式、画像バンドル書き出しに対応します。"
+release_note = "1. TerraMaster TOS 7 ネイティブ初回リリース（x86_64 / aarch64）。依存関係のない静的 Go サーバー。2. 初回起動時にアクセスパスワードを設定し、SHA-256 10 万回反復ハッシュで保存（0600）。3. HMAC-SHA256 署名 Cookie により 30 日間ログイン維持。"
+important = ""
+
+[de-de]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokal-orientierte Markdown-Satzwerkbank für Autoren von WeChat-Beiträgen. Mit 8 kuratierten Themes und eigenen Farbpresets, WYSIWYG-Live-Vorschau, automatischen Abständen zwischen CJK und Latein, Word-(.docx)-Drag-and-Drop-Analyse, Stil-Rückgewinnung aus Artikellinks, drei Zwischenablage-Strategien und Bildpaket-Export."
+release_note = "1. Erste native TerraMaster TOS 7 Version (x86_64 / aarch64) mit abhängigkeitsfreiem statischem Go-Server. 2. Beim ersten Start wird ein Zugangspasswort festgelegt und als SHA-256-Digest mit 100.000 Runden gespeichert (0600). 3. Sitzungen nutzen HMAC-SHA256-signierte Cookies mit 30 Tagen Laufzeit."
+important = ""
+
+[fr-fr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Atelier de mise en page Markdown privilégiant le local pour les auteurs de comptes officiels WeChat. 8 thèmes soignés et préréglages de couleurs, aperçu WYSIWYG en direct, espacement automatique CJK/latin, analyse Word (.docx) par glisser-déposer, rétro-ingénierie du style depuis un lien d'article, trois stratégies de copie presse-papiers et export groupé des images."
+release_note = "1. Première version native TerraMaster TOS 7 (x86_64 / aarch64) avec serveur Go statique sans dépendance. 2. Un mot de passe est défini au premier lancement et stocké sous forme de condensat SHA-256 à 100 000 tours (0600). 3. Les sessions utilisent des cookies signés HMAC-SHA256 valides 30 jours."
+important = ""
+
+[it-it]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banco di lavoro di impaginazione Markdown locale per gli autori di account ufficiali WeChat. Include 8 temi curati e preset colore personalizzati, anteprima WYSIWYG in tempo reale, spaziatura automatica CJK/latino, analisi Word (.docx) tramite trascinamento, ricostruzione dello stile da un link articolo, tre strategie di copia negli appunti ed esportazione immagini in pacchetto."
+release_note = "1. Prima versione nativa TerraMaster TOS 7 (x86_64 / aarch64) con server Go statico senza dipendenze. 2. Al primo avvio si imposta una password, salvata come digest SHA-256 a 100.000 iterazioni (0600). 3. Le sessioni usano cookie firmati HMAC-SHA256 validi 30 giorni."
+important = ""
+
+[es-es]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banco de trabajo de composición Markdown con prioridad local para autores de cuentas oficiales de WeChat. Incluye 8 temas seleccionados y preajustes de color, vista previa WYSIWYG en tiempo real, espaciado automático CJK/latino, análisis de Word (.docx) arrastrando archivos, ingeniería inversa de estilo desde un enlace de artículo, tres estrategias de copia al portapapeles y exportación de imágenes en paquete."
+release_note = "1. Primera versión nativa para TerraMaster TOS 7 (x86_64 / aarch64) con servidor Go estático sin dependencias. 2. En el primer inicio se define una contraseña, guardada como resumen SHA-256 de 100.000 iteraciones (0600). 3. Las sesiones usan cookies firmadas HMAC-SHA256 con 30 días de validez."
+important = ""
+
+[hu-hu]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Helyi elsőséget élvező Markdown tördelő munkafelület WeChat hivatalos fiókok szerzőinek. 8 válogatott témával és egyéni színbeállításokkal, valós idejű WYSIWYG előnézettel, automatikus CJK/latin szóközökkel, Word (.docx) behúzásos elemzéssel, stílus visszafejtéssel cikkhivatkozásból, három vágólapos másolási móddal és képcsomag-exporttal."
+release_note = "1. Első natív TerraMaster TOS 7 kiadás (x86_64 / aarch64), függőségmentes statikus Go szerverrel. 2. Első indításkor hozzáférési jelszó állítható be, SHA-256 lenyomatként tárolva 100 000 iterációval (0600). 3. A munkamenetek HMAC-SHA256 aláírású sütiket használnak, 30 napos érvénnyel."
+important = ""
+
+[pl-pl]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalnie zorientowana warsztatownia składu Markdown dla autorów oficjalnych kont WeChat. Oferuje 8 starannie dobranych motywów i własne zestawy kolorów, podgląd WYSIWYG na żywo, automatyczne odstępy CJK/łacińskie, analizę Word (.docx) metodą przeciągnij i upuść, odtwarzanie stylu z linku do artykułu, trzy strategie kopiowania do schowka oraz eksport pakietu obrazów."
+release_note = "1. Pierwsze natywne wydanie TerraMaster TOS 7 (x86_64 / aarch64) ze statycznym serwerem Go bez zależności. 2. Przy pierwszym uruchomieniu ustawiane jest hasło, zapisywane jako skrót SHA-256 ze 100 000 iteracjami (0600). 3. Sesje korzystają z ciasteczek podpisanych HMAC-SHA256 ważnych 30 dni."
+important = ""
+
+[tr-tr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat resmi hesap yazarları için yerel öncelikli Markdown dizgi tezgâhı. 8 seçkin tema ve özel renk ön ayarı, canlı WYSIWYG önizleme, otomatik CJK/Latin boşluklandırma, sürükle-bırak Word (.docx) ayrıştırma, makale bağlantısından stil tersine çıkarım, üç pano kopyalama stratejisi ve görsel paketi dışa aktarımı sunar."
+release_note = "1. İlk yerel TerraMaster TOS 7 sürümü (x86_64 / aarch64), bağımlılıksız statik Go sunucusu. 2. İlk çalıştırmada erişim parolası belirlenir ve 100.000 turluk SHA-256 özeti olarak saklanır (0600). 3. Oturumlar 30 gün geçerli HMAC-SHA256 imzalı çerezler kullanır."
+important = ""
+
+[ru-ru]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Локально-ориентированная верстальная мастерская Markdown для авторов официальных аккаунтов WeChat. Включает 8 подобранных тем и пользовательские цветовые пресеты, предпросмотр WYSIWYG в реальном времени, автоматические пробелы между CJK и латиницей, разбор Word (.docx) перетаскиванием, восстановление стиля по ссылке на статью, три стратегии копирования в буфер и экспорт пакета изображений."
+release_note = "1. Первый нативный релиз для TerraMaster TOS 7 (x86_64 / aarch64) со статическим Go-сервером без зависимостей. 2. При первом запуске задаётся пароль доступа, сохраняемый как дайджест SHA-256 со 100 000 итераций (0600). 3. Сессии используют подписанные HMAC-SHA256 cookie со сроком 30 дней."
+important = ""
+
+[pt-pt]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Bancada de composição Markdown com prioridade local para autores de contas oficiais WeChat. Inclui 8 temas selecionados e predefinições de cor, pré-visualização WYSIWYG em tempo real, espaçamento automático CJK/latino, análise de Word (.docx) por arrastar e largar, engenharia inversa de estilo a partir de uma ligação de artigo, três estratégias de cópia para a área de transferência e exportação de imagens em pacote."
+release_note = "1. Primeiro lançamento nativo para TerraMaster TOS 7 (x86_64 / aarch64) com servidor Go estático sem dependências. 2. No primeiro arranque define-se uma palavra-passe, guardada como resumo SHA-256 com 100 000 iterações (0600). 3. As sessões usam cookies assinados HMAC-SHA256 válidos por 30 dias."
+important = ""
+
+[cs-cz]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokálně zaměřená Markdown sazební dílna pro autory oficiálních účtů WeChat. Obsahuje 8 vybraných témat a vlastní barevné předvolby, živý WYSIWYG náhled, automatické mezery mezi CJK a latinkou, analýzu Word (.docx) přetažením, zpětné odvození stylu z odkazu na článek, tři strategie kopírování do schránky a export balíčku obrázků."
+release_note = "1. První nativní vydání pro TerraMaster TOS 7 (x86_64 / aarch64) se statickým Go serverem bez závislostí. 2. Při prvním spuštění se nastaví přístupové heslo, uložené jako SHA-256 otisk se 100 000 iteracemi (0600). 3. Relace používají HMAC-SHA256 podepsané cookies s platností 30 dní."
+important = ""
+
+[da-dk]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalt orienteret Markdown-sætteværksted til forfattere af officielle WeChat-konti. Indeholder 8 udvalgte temaer og egne farveforudindstillinger, WYSIWYG-forhåndsvisning i realtid, automatiske mellemrum mellem CJK og latinske tegn, Word (.docx)-analyse via træk og slip, stilgenkendelse ud fra et artikellink, tre udklipsholderstrategier og eksport af billedpakke."
+release_note = "1. Første native TerraMaster TOS 7-udgivelse (x86_64 / aarch64) med statisk Go-server uden afhængigheder. 2. Ved første start sættes en adgangskode, som gemmes som SHA-256-digest med 100.000 runder (0600). 3. Sessioner bruger HMAC-SHA256-signerede cookies med 30 dages levetid."
+important = ""
+
+[nl-nl]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokaal-gerichte Markdown-opmaakwerkbank voor auteurs van officiële WeChat-accounts. Bevat 8 samengestelde thema's en eigen kleurpresets, live WYSIWYG-voorbeeld, automatische spaties tussen CJK en Latijnse tekst, Word (.docx)-analyse via slepen en neerzetten, stijlherkenning vanuit een artikellink, drie klembordstrategieën en export van een afbeeldingenbundel."
+release_note = "1. Eerste native TerraMaster TOS 7-release (x86_64 / aarch64) met statische Go-server zonder afhankelijkheden. 2. Bij de eerste start wordt een toegangswachtwoord ingesteld, opgeslagen als SHA-256-digest met 100.000 rondes (0600). 3. Sessies gebruiken HMAC-SHA256-ondertekende cookies met een levensduur van 30 dagen."
+important = ""
+
+[nb-no]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalt orientert Markdown-satsverksted for forfattere av offisielle WeChat-kontoer. Inneholder 8 utvalgte temaer og egne fargeforhåndsinnstillinger, sanntids WYSIWYG-forhåndsvisning, automatiske mellomrom mellom CJK og latinske tegn, Word (.docx)-analyse ved dra og slipp, stilgjenkjenning fra en artikkellenke, tre utklippstavle-strategier og eksport av bildepakke."
+release_note = "1. Første native TerraMaster TOS 7-utgivelse (x86_64 / aarch64) med statisk Go-server uten avhengigheter. 2. Ved første start settes et tilgangspassord, lagret som SHA-256-digest med 100 000 runder (0600). 3. Økter bruker HMAC-SHA256-signerte informasjonskapsler med 30 dagers levetid."
+important = ""
+
+[sv-se]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalt inriktad Markdown-sättningsverkstad för författare av officiella WeChat-konton. Innehåller 8 utvalda teman och egna färgförinställningar, WYSIWYG-förhandsgranskning i realtid, automatiska mellanslag mellan CJK och latinska tecken, Word (.docx)-analys via dra och släpp, stiligenkänning från en artikellänk, tre strategier för urklipp och export av bildpaket."
+release_note = "1. Första nativa TerraMaster TOS 7-utgåvan (x86_64 / aarch64) med statisk Go-server utan beroenden. 2. Vid första start ställs ett åtkomstlösenord in, sparat som SHA-256-digest med 100 000 rundor (0600). 3. Sessioner använder HMAC-SHA256-signerade kakor med 30 dagars livstid."
+important = ""
+
+[el-gr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Τοπικά προσανατολισμένος πάγκος στοιχειοθεσίας Markdown για συγγραφείς επίσημων λογαριασμών WeChat. Περιλαμβάνει 8 επιλεγμένα θέματα και προσαρμοσμένα χρώματα, ζωντανή προεπισκόπηση WYSIWYG, αυτόματα κενά μεταξύ CJK και λατινικών χαρακτήρων, ανάλυση Word (.docx) με μεταφορά και απόθεση, αντίστροφη εξαγωγή στυλ από σύνδεσμο άρθρου, τρεις στρατηγικές αντιγραφής και εξαγωγή πακέτου εικόνων."
+release_note = "1. Πρώτη εγγενής έκδοση TerraMaster TOS 7 (x86_64 / aarch64) με στατικό διακομιστή Go χωρίς εξαρτήσεις. 2. Κατά την πρώτη εκκίνηση ορίζεται κωδικός πρόσβασης, αποθηκευμένος ως SHA-256 με 100.000 επαναλήψεις (0600). 3. Οι συνεδρίες χρησιμοποιούν υπογεγραμμένα HMAC-SHA256 cookies με διάρκεια 30 ημερών."
+important = ""
+
+[ro-ro]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banc de lucru pentru tehnoredactare Markdown cu prioritate locală, dedicat autorilor de conturi oficiale WeChat. Include 8 teme selectate și preseturi de culoare, previzualizare WYSIWYG în timp real, spațiere automată CJK/latină, analiză Word (.docx) prin drag-and-drop, reconstituirea stilului dintr-un link de articol, trei strategii de copiere în clipboard și export de pachet de imagini."
+release_note = "1. Prima versiune nativă TerraMaster TOS 7 (x86_64 / aarch64) cu server Go static fără dependențe. 2. La prima pornire se setează o parolă de acces, salvată ca digest SHA-256 cu 100.000 de iterații (0600). 3. Sesiunile folosesc cookie-uri semnate HMAC-SHA256 valabile 30 de zile."
+important = ""
+
+[th-th]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "โต๊ะจัดหน้า Markdown แบบเน้นเครื่องท้องถิ่นสำหรับผู้เขียนบัญชีทางการ WeChat มาพร้อมธีมคัดสรร 8 ชุดและพรีเซ็ตสีที่กำหนดเอง พรีวิว WYSIWYG แบบเรียลไทม์ เว้นวรรคอัตโนมัติระหว่าง CJK และละติน แยกวิเคราะห์ไฟล์ Word (.docx) แบบลากวาง อนุมานสไตล์ย้อนกลับจากลิงก์บทความ กลยุทธ์คัดลอกคลิปบอร์ดสามแบบ และส่งออกแพ็กเกจรูปภาพ"
+release_note = "1. รุ่นเนทีฟแรกสำหรับ TerraMaster TOS 7 (x86_64 / aarch64) พร้อมเซิร์ฟเวอร์ Go แบบสแตติกไร้การพึ่งพา 2. ตั้งรหัสผ่านเข้าใช้งานเมื่อเริ่มครั้งแรก บันทึกเป็นไดเจสต์ SHA-256 จำนวน 100,000 รอบ (0600) 3. เซสชันใช้คุกกี้ลงนาม HMAC-SHA256 อายุ 30 วัน"
+important = ""
+
+[vi-vn]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Bàn làm việc dàn trang Markdown ưu tiên cục bộ dành cho tác giả tài khoản chính thức WeChat. Gồm 8 chủ đề tinh chọn và bộ màu tuỳ chỉnh, xem trước WYSIWYG theo thời gian thực, tự động chèn khoảng trắng giữa CJK và chữ Latin, phân tích Word (.docx) bằng kéo thả, suy ngược kiểu dáng từ liên kết bài viết, ba chiến lược sao chép vào bộ nhớ tạm và xuất gói hình ảnh."
+release_note = "1. Bản phát hành gốc đầu tiên cho TerraMaster TOS 7 (x86_64 / aarch64) với máy chủ Go tĩnh không phụ thuộc. 2. Lần chạy đầu tiên sẽ đặt mật khẩu truy cập, lưu dưới dạng bản tóm lược SHA-256 với 100.000 vòng lặp (0600). 3. Phiên đăng nhập dùng cookie ký HMAC-SHA256 có hiệu lực 30 ngày."
+important = ""
+
+[id-id]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Meja kerja penyusunan Markdown yang mengutamakan lokal untuk penulis akun resmi WeChat. Menyediakan 8 tema pilihan dan preset warna kustom, pratinjau WYSIWYG waktu nyata, spasi otomatis antara CJK dan Latin, analisis Word (.docx) dengan seret dan lepas, penalaran balik gaya dari tautan artikel, tiga strategi salin papan klip, dan ekspor bundel gambar."
+release_note = "1. Rilis native pertama untuk TerraMaster TOS 7 (x86_64 / aarch64) dengan server Go statis tanpa dependensi. 2. Saat pertama kali dijalankan, kata sandi akses diatur dan disimpan sebagai digest SHA-256 dengan 100.000 iterasi (0600). 3. Sesi memakai cookie bertanda tangan HMAC-SHA256 yang berlaku 30 hari."
+important = ""
+
+[ar-sa]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "منضّة تنضيد Markdown محلية أولاً لمؤلفي الحسابات الرسمية في WeChat. تتضمن 8 سمات مختارة وإعدادات ألوان مخصصة، ومعاينة WYSIWYG فورية، وتباعداً تلقائياً بين الحروف الصينية واللاتينية، وتحليل ملفات Word (.docx) بالسحب والإفلات، واستنتاج النمط من رابط مقال، وثلاث استراتيجيات للنسخ إلى الحافظة، وتصدير حزمة الصور."
+release_note = "1. أول إصدار أصلي لنظام TerraMaster TOS 7 (x86_64 / aarch64) مع خادم Go ثابت بلا اعتماديات. 2. عند التشغيل الأول يتم تعيين كلمة مرور وصول تُحفظ كملخص SHA-256 بعد 100000 دورة (0600). 3. تستخدم الجلسات ملفات تعريف ارتباط موقّعة بـ HMAC-SHA256 صالحة لمدة 30 يوماً."
+important = ""
+
+[he-il]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "סדנת סדר-דפוס Markdown בעדיפות מקומית לכותבי חשבונות רשמיים ב-WeChat. כוללת 8 ערכות נושא נבחרות והגדרות צבע מותאמות, תצוגה מקדימה WYSIWYG בזמן אמת, ריווח אוטומטי בין CJK ללטינית, ניתוח Word (.docx) בגרירה ושחרור, שחזור סגנון מקישור למאמר, שלוש אסטרטגיות העתקה ללוח וייצוא חבילת תמונות."
+release_note = "1. מהדורה ראשונה מקורית ל-TerraMaster TOS 7 (x86_64 / aarch64) עם שרת Go סטטי ללא תלויות. 2. בהפעלה הראשונה מוגדרת סיסמת גישה הנשמרת כתקציר SHA-256 עם 100,000 סבבים (0600). 3. ההתחברויות משתמשות בעוגיות חתומות HMAC-SHA256 בתוקף של 30 יום."
+important = ""
