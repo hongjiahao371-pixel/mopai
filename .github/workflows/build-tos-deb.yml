@@ -29,7 +29,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
 
       - name: Set up Go
@@ -122,7 +122,7 @@ jobs:
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
 
-          cat > /tmp/tos-smoke/shots.mjs <<'EOF'
+          cat > "$GITHUB_WORKSPACE/.tos-smoke-shots.mjs" <<'EOF'
           import { chromium } from 'playwright';
 
           const BASE = process.env.SMOKE_BASE;
@@ -183,7 +183,8 @@ jobs:
           EOF
 
           SMOKE_BASE="${BASE}" SMOKE_OUT=/tmp/tos-smoke/screenshots \
-            node /tmp/tos-smoke/shots.mjs
+            node "$GITHUB_WORKSPACE/.tos-smoke-shots.mjs"
+          rm -f "$GITHUB_WORKSPACE/.tos-smoke-shots.mjs"
 
           ls -la /tmp/tos-smoke/screenshots
 
