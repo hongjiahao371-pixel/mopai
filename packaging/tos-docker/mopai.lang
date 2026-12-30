@@ -1,0 +1,181 @@
+[zh-cn]
+name = "墨排公众号排版"
+auth = "jvsheng"
+descript = "专为微信公众号创作者打造的本地优先 Markdown 排版工作台。内置 8 套精选排版风格与自定义换色预设，支持所见即所得实时预览、中英文自动盘古留白、Word (.docx) 图文一键拖入解析、粘贴公众号文章链接反推排版样式、三种剪贴板复制策略与配图打包导出。基于 Docker 容器非 root 安全运行，打开即用，文稿仅保存在您的浏览器本地，隐私安全。"
+release_note = "1. 全面升级为铁威马 TOS 7 双架构 Docker 容器应用（x86_64 / aarch64，固定镜像 jvsheng/mopai:1.0.1）。2. 容器以非特权用户 1000:1000 运行，监听 8080 并映射至宿主机 8310，启用 no-new-privileges、restart: unless-stopped 与 /api/health 健康检查，重启自动恢复、卸载干净无残留。3. 发布公开帮助文档与完整隐私政策，清晰披露唯一外部接口（mp.weixin.qq.com）。"
+important = "文稿与偏好设置仅保存在浏览器 localStorage 中，不上传云端；仅在您主动导入公众号链接时才会经由本地代理请求 https://mp.weixin.qq.com 公开页面。隐私政策：https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[zh-hk]
+name = "墨排公眾號排版"
+auth = "jvsheng"
+descript = "專為微信公眾號創作者打造的本地優先 Markdown 排版工作台。內建 8 套精選排版風格與自訂換色預設，支援所見即所得即時預覽、中英文自動盤古留白、Word (.docx) 圖文一鍵拖入解析、貼上公眾號文章連結反推排版樣式、三種剪貼簿複製策略與配圖打包匯出。基於 Docker 容器非 root 安全運行，開啟即用，文稿僅儲存在瀏覽器本機。"
+release_note = "1. 全面升級為 TerraMaster TOS 7 雙架構 Docker 容器應用（jvsheng/mopai:1.0.1）。2. 以非特權使用者 1000:1000 運行，啟用 no-new-privileges、unless-stopped 與 /api/health 健康檢查。3. 發佈公開說明文件與完整隱私權政策。"
+important = "文稿僅儲存在瀏覽器本機，不上傳雲端。隱私權政策：https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[en-us]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "A local-first Markdown typesetting workbench built for WeChat Official Account creators. Ships 8 curated themes and custom colour presets, WYSIWYG live preview, automatic CJK/Latin spacing, one-drag Word (.docx) parsing, style reverse-engineering from a pasted WeChat article link, three clipboard copy strategies and bundled image export. Runs as a non-root Docker container with zero cloud uploads; drafts stay in your browser localStorage."
+release_note = "1. Migrated to a native TerraMaster TOS 7 dual-architecture Docker app (x86_64 / aarch64, pinned image jvsheng/mopai:1.0.1). 2. Runs as non-root UID/GID 1000:1000 with no-new-privileges, restart: unless-stopped, and /api/health healthcheck for reliable NAS recovery and clean uninstall. 3. Added public help docs and a complete privacy policy disclosing the optional mp.weixin.qq.com article fetch endpoint."
+important = "Drafts live in your browser localStorage only. Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[ko-kr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat 공식 계정 작성자를 위한 로컬 우선 Markdown 조판 워크벤치입니다. 8가지 테마와 사용자 지정 색상 프리셋, 실시간 WYSIWYG 미리보기, 중영문 자동 공백, Word (.docx) 드래그 파싱, 기사 링크 스타일 역추론, 세 가지 클립보드 복사 전략 및 이미지 번들 내보내기를 지원하며 비루트 Docker 컨테이너로 안전하게 실행됩니다."
+release_note = "1. TerraMaster TOS 7 이중 아키텍처 Docker 앱(jvsheng/mopai:1.0.1)으로 전환. 2. 1000:1000 비루트 실행 및 /api/health 상태 점검 적용. 3. 공개 도움말 및 개인정보 처리방침 제공."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[ja-jp]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat 公式アカウント制作者のためのローカル優先 Markdown 組版ワークベンチです。厳選された 8 種類のテーマ、リアルタイムプレビュー、日英自動空白、Word (.docx) 解析、記事リンクからのスタイル逆算、3 種類のコピー方式、画像書き出しに対応し、非 root Docker コンテナで安全に動作します。"
+release_note = "1. TerraMaster TOS 7 デュアルアーキテクチャ Docker アプリ（jvsheng/mopai:1.0.1）へ移行。2. 1000:1000 非 root 実行と /api/health ヘルスチェックを追加。3. 公開ヘルプとプライバシーポリシーを整備。"
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[de-de]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokal-orientierte Markdown-Satzwerkbank für WeChat-Autoren mit 8 kuratierten Themes, Live-Vorschau, CJK/Latein-Abständen, Word-(.docx)-Analyse, Stil-Rückgewinnung aus Artikellinks, drei Kopierstrategien und Bildpaket-Export. Läuft sicher als Non-Root-Docker-Container."
+release_note = "1. Umstellung auf TerraMaster TOS 7 Dual-Architektur Docker-App (jvsheng/mopai:1.0.1). 2. Non-Root-Betrieb (1000:1000) mit /api/health Healthcheck. 3. Öffentliche Hilfe- und Datenschutzseite hinzugefügt."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[fr-fr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Atelier de mise en page Markdown local pour WeChat avec 8 thèmes, aperçu WYSIWYG en direct, espacement CJK/latin automatique, analyse Word (.docx), rétro-ingénierie de style depuis un lien, trois stratégies de copie et export d'images. Exécuté dans un conteneur Docker non-root."
+release_note = "1. Migration vers une application Docker bi-architecture TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Exécution non-root (1000:1000) et healthcheck /api/health. 3. Documentation d'aide et politique de confidentialité publiques."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[it-it]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banco di lavoro Markdown locale per autori WeChat con 8 temi curati, anteprima WYSIWYG, spaziatura CJK/latino, analisi Word (.docx), ricostruzione stile da link, tre strategie di copia ed esportazione immagini. In esecuzione come container Docker non-root."
+release_note = "1. Migrazione ad app Docker dual-arch per TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Esecuzione non-root (1000:1000) e healthcheck /api/health. 3. Guida pubblica e informativa privacy disponibili."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[es-es]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banco de trabajo Markdown local para autores de WeChat con 8 temas, vista previa WYSIWYG, espaciado CJK/latino, análisis de Word (.docx), ingeniería inversa de estilo desde enlaces, tres estrategias de copia y exportación de imágenes. Se ejecuta en un contenedor Docker sin privilegios root."
+release_note = "1. Migración a aplicación Docker dual-arch para TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Ejecución non-root (1000:1000) y healthcheck /api/health. 3. Documentación y política de privacidad públicas."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[hu-hu]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Helyi Markdown tördelő WeChat szerzőknek 8 témával, élő előnézettel, automatikus CJK/latin szóközökkel, Word (.docx) elemzéssel, stílus visszafejtéssel linkből, három másolási móddal és képcsomag-exporttal. Nem-root Docker konténerben fut."
+release_note = "1. Áttérés TerraMaster TOS 7 dual-arch Docker alkalmazásra (jvsheng/mopai:1.0.1). 2. Nem-root futtatás (1000:1000) és /api/health állapotellenőrzés."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[pl-pl]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalne narzędzie składu Markdown dla autorów WeChat: 8 motywów, podgląd WYSIWYG na żywo, automatyczne odstępy CJK/łacińskie, analiza Word (.docx), odtwarzanie stylu z linku, trzy strategie kopiowania i eksport obrazów. Działa w kontenerze Docker bez uprawnień root."
+release_note = "1. Przejście na aplikację Docker TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Praca jako non-root (1000:1000) i kontrola stanu /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[tr-tr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "WeChat yazarları için yerel öncelikli Markdown dizgi tezgâhı: 8 tema, canlı WYSIWYG önizleme, otomatik CJK/Latin boşluklandırma, Word (.docx) ayrıştırma, bağlantıdan stil çıkarımı, üç kopyalama stratejisi ve görsel dışa aktarımı. Root olmayan Docker konteynerinde çalışır."
+release_note = "1. TerraMaster TOS 7 çift mimarili Docker uygulamasına geçildi (jvsheng/mopai:1.0.1). 2. 1000:1000 non-root çalıştırma ve /api/health sağlık kontrolü."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[ru-ru]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Локальная мастерская вёрстки Markdown для авторов WeChat: 8 тем оформления, живой предпросмотр WYSIWYG, автопробелы CJK/латиница, разбор Word (.docx), извлечение стиля по ссылке, три режима копирования и экспорт изображений. Работает в непривилегированном Docker-контейнере."
+release_note = "1. Переход на двухплатформенное Docker-приложение для TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Запуск от пользователя 1000:1000 и проверка /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[pt-pt]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Bancada de composição Markdown local para autores WeChat com 8 temas, pré-visualização WYSIWYG, espaçamento CJK/latino, análise de Word (.docx), engenharia inversa de estilo por ligação, três estratégias de cópia e exportação de imagens. Executa em contentor Docker não-root."
+release_note = "1. Migração para aplicação Docker dual-arch TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Execução não-root (1000:1000) e healthcheck /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[cs-cz]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokální Markdown sazební dílna pro autory WeChat s 8 tématy, živým WYSIWYG náhledem, automatickými mezerami CJK/latinka, analýzou Word (.docx), odvozením stylu z odkazu, třemi režimy kopírování a exportem obrázků. Běží v Docker kontejneru bez root oprávnění."
+release_note = "1. Přechod na Docker aplikaci TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Non-root běh (1000:1000) a healthcheck /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[da-dk]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalt Markdown-sætteværksted til WeChat-forfattere med 8 temaer, live WYSIWYG-forhåndsvisning, automatisk CJK/latin-mellemrum, Word (.docx)-analyse, stilgenkendelse fra link, tre kopieringsstrategier og billedeksport. Kører i en non-root Docker-container."
+release_note = "1. Skift til TerraMaster TOS 7 dual-arch Docker-app (jvsheng/mopai:1.0.1). 2. Non-root (1000:1000) og /api/health sundhedstjek."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[nl-nl]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokale Markdown-opmaakwerkbank voor WeChat-auteurs met 8 thema's, live WYSIWYG-voorbeeld, automatische CJK/Latijn-spatiëring, Word (.docx)-analyse, stijlherkenning via link, drie kopieerstrategieën en afbeeldingsexport. Draait in een non-root Docker-container."
+release_note = "1. Overstap naar TerraMaster TOS 7 dual-arch Docker-app (jvsheng/mopai:1.0.1). 2. Non-root (1000:1000) en /api/health gezondheidscontrole."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[nb-no]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokalt Markdown-satsverksted for WeChat-forfattere med 8 temaer, sanntids WYSIWYG-forhåndsvisning, automatisk CJK/latin-mellomrom, Word (.docx)-analyse, stilgjenkjenning fra lenke, tre kopieringsstrategier og bildeeksport. Kjører i en non-root Docker-container."
+release_note = "1. Overgang til TerraMaster TOS 7 dual-arch Docker-app (jvsheng/mopai:1.0.1). 2. Non-root (1000:1000) og /api/health helsesjekk."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[sv-se]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Lokal Markdown-sättningsverkstad för WeChat-författare med 8 teman, live WYSIWYG-förhandsvisning, automatiska CJK/latin-mellanslag, Word (.docx)-analys, stiligenkänning från länk, tre kopieringsstrategier och bildexport. Körs i en non-root Docker-container."
+release_note = "1. Övergång till TerraMaster TOS 7 dual-arch Docker-app (jvsheng/mopai:1.0.1). 2. Non-root (1000:1000) och /api/health hälsokontroll."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[el-gr]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Τοπικός πάγκος στοιχειοθεσίας Markdown για συγγραφείς WeChat με 8 θέματα, ζωντανή προεπισκόπηση WYSIWYG, αυτόματα κενά CJK/λατινικών, ανάλυση Word (.docx), εξαγωγή στυλ από σύνδεσμο, τρεις τρόπους αντιγραφής και εξαγωγή εικόνων. Τρέχει σε Docker container χωρίς root."
+release_note = "1. Μετάβαση σε εφαρμογή Docker TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Εκτέλεση non-root (1000:1000) και έλεγχος υγείας /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[ro-ro]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Banc de lucru Markdown local pentru autori WeChat cu 8 teme, previzualizare WYSIWYG în timp real, spațiere CJK/latină, analiză Word (.docx), reconstituirea stilului din link, trei strategii de copiere și export de imagini. Rulează într-un container Docker non-root."
+release_note = "1. Migrare la aplicație Docker TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Execuție non-root (1000:1000) și verificare /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[th-th]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "โต๊ะจัดหน้า Markdown แบบท้องถิ่นสำหรับผู้เขียน WeChat พร้อมธีม 8 ชุด พรีวิว WYSIWYG แบบเรียลไทม์ เว้นวรรค CJK/ละตินอัตโนมัติ แยกวิเคราะห์ Word (.docx) อนุมานสไตล์จากลิงก์ คัดลอก 3 รูปแบบ และส่งออกรูปภาพ ทำงานในคอนเทนเนอร์ Docker แบบ non-root"
+release_note = "1. ย้ายเป็นแอป Docker สองสถาปัตยกรรมสำหรับ TerraMaster TOS 7 (jvsheng/mopai:1.0.1) 2. ทำงานแบบ non-root (1000:1000) พร้อม /api/health"
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[vi-vn]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Bàn làm việc dàn trang Markdown cục bộ cho tác giả WeChat với 8 chủ đề, xem trước WYSIWYG, tự chèn khoảng trắng CJK/Latin, phân tích Word (.docx), suy ngược kiểu từ liên kết, ba chế độ sao chép và xuất hình ảnh. Chạy trong container Docker không dùng root."
+release_note = "1. Chuyển sang ứng dụng Docker TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Chạy non-root (1000:1000) và kiểm tra sức khoẻ /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[id-id]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "Meja kerja Markdown lokal untuk penulis WeChat dengan 8 tema, pratinjau WYSIWYG waktu nyata, spasi CJK/Latin otomatis, analisis Word (.docx), penalaran gaya dari tautan, tiga strategi salin, dan ekspor gambar. Berjalan dalam kontainer Docker non-root."
+release_note = "1. Migrasi ke aplikasi Docker TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. Non-root (1000:1000) dan pemeriksaan kesehatan /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[ar-sa]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "منضدة تنضيد Markdown محلية لمؤلفي WeChat مع 8 سمات، ومعاينة WYSIWYG فورية، وتباعد تلقائي بين الصينية واللاتينية، وتحليل Word (.docx)، واستنتاج النمط من رابط، وثلاث طرق نسخ، وتصدير الصور. تعمل داخل حاوية Docker بدون صلاحيات root."
+release_note = "1. الترقية إلى تطبيق Docker لنظام TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. تشغيل بدون root (1000:1000) مع فحص /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"
+
+[he-il]
+name = "Mopai WeChat Formatter"
+auth = "jvsheng"
+descript = "סדנת סדר-דפוס Markdown מקומית לכותבי WeChat עם 8 ערכות נושא, תצוגה מקדימה WYSIWYG, ריווח CJK/לטינית אוטומטי, ניתוח Word (.docx), שחזור סגנון מקישור, שלוש שיטות העתקה וייצוא תמונות. רצה במכולת Docker ללא הרשאות root."
+release_note = "1. מעבר ליישום Docker ל-TerraMaster TOS 7 (jvsheng/mopai:1.0.1). 2. הרצה כ-non-root (1000:1000) ובדיקת /api/health."
+important = "Privacy Policy: https://hongjiahao371-pixel.github.io/mopai/privacy.html"

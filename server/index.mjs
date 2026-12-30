@@ -3,9 +3,15 @@ import { createServer } from 'node:http'
 import { handleArticleFetch } from './handler.mjs'
 
 const PORT = Number(process.env.MOPAI_PROXY_PORT ?? 8787)
+const VERSION = process.env.MOPAI_VERSION ?? '1.0.1'
 
 createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname
+  if (req.method === 'GET' && path === '/api/health') {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify({ ok: true, app: 'mopai', version: VERSION }))
+    return
+  }
   if (req.method === 'GET' && path === '/api/article') {
     handleArticleFetch(req, res)
     return

@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  mopai:
+    image: jvsheng/mopai:1.0.1
+    container_name: mopai
+    restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8310:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+x-app-meta:
+  web:
+    port: 8310
+    protocol: http

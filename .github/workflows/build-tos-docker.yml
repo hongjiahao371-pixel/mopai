@@ -1,0 +1,217 @@
+name: Build TOS 7 Docker (x86_64 + aarch64)
+
+on:
+  push:
+    branches:
+      - tos
+    tags:
+      - "tos-v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "可选：填写则发布到该 Release Tag（留空则不发布）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  IMAGE_NAME: jvsheng/mopai
+  IMAGE_TAG: "1.0.1"
+  HELP_URL: https://hongjiahao371-pixel.github.io/mopai/
+  PRIVACY_URL: https://hongjiahao371-pixel.github.io/mopai/privacy.html
+
+jobs:
+  build-tos-docker:
+    name: Build, push & validate TOS 7 Docker packages
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl jq ca-certificates
+
+      - name: Front-end test & build
+        run: |
+          npm ci
+          npm test
+          npm run build
+          test -f dist/index.html
+          test -f dist/mopai-collector.zip
+
+      - name: Verify public help & privacy pages return HTTP 200
+        run: |
+          set -euo pipefail
+          for url in "${HELP_URL}" "${PRIVACY_URL}"; do
+            ok=0
+            for i in $(seq 1 12); do
+              code="$(curl -sSL -o /dev/null -w '%{http_code}' "${url}" || echo 000)"
+              echo "Attempt ${i}: ${url} -> HTTP ${code}"
+              if [ "${code}" = "200" ]; then ok=1; break; fi
+              sleep 5
+            done
+            if [ "${ok}" != "1" ]; then
+              echo "ERROR: ${url} is not reachable with HTTP 200"
+              exit 1
+            fi
+          done
+
+      - name: Set up QEMU (multi-arch)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push multi-arch image (${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }})
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          labels: |
+            org.opencontainers.image.title=Mopai WeChat Formatter
+            org.opencontainers.image.version=${{ env.IMAGE_TAG }}
+            org.opencontainers.image.source=https://github.com/hongjiahao371-pixel/mopai
+            org.opencontainers.image.documentation=${{ env.HELP_URL }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Package TOS 7 dual-arch Docker archives
+        run: |
+          python3 packaging/tos-docker/build_tos_docker.py \
+            --src-dir packaging/tos-docker \
+            --out-dir dist/tos-docker \
+            --platforms x86_64 aarch64
+          ls -la dist/tos-docker
+          cat dist/tos-docker/SHA256SUMS
+
+      - name: Validate with official TOSAppSelfTestingTool
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tos-tool
+          curl -fsSL -o /tmp/tos-tool/TOSAppSelfTestingTool \
+            https://github.com/terramaster-tos/tos-app-pkg-tools/releases/download/v1.0.3-beta/TOSAppSelfTestingTool_amd64
+          chmod +x /tmp/tos-tool/TOSAppSelfTestingTool
+          for pkg in dist/tos-docker/mopai_x86_64.tar.gz dist/tos-docker/mopai_aarch64.tar.gz; do
+            echo "=== Self-testing: ${pkg} ==="
+            /tmp/tos-tool/TOSAppSelfTestingTool -c "${pkg}"
+          done
+
+      - name: Real container E2E test (compose + uid + health + SSRF + restart)
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/mopai-e2e
+          mkdir -p /tmp/mopai-e2e/data
+          tar -xzf dist/tos-docker/mopai_x86_64.tar.gz -C /tmp/mopai-e2e
+          sudo chown -R 1000:1000 /tmp/mopai-e2e/data
+
+          echo "--- docker compose config -q ---"
+          docker compose -f /tmp/mopai-e2e/docker-compose.yml config -q
+
+          cleanup() {
+            echo "--- container logs ---"
+            docker logs mopai 2>&1 || true
+            docker compose -f /tmp/mopai-e2e/docker-compose.yml down || true
+          }
+          trap cleanup EXIT
+
+          echo "--- docker compose pull & up ---"
+          docker compose -f /tmp/mopai-e2e/docker-compose.yml pull
+          docker compose -f /tmp/mopai-e2e/docker-compose.yml up -d
+
+          wait_healthy() {
+            for i in $(seq 1 30); do
+              status="$(docker inspect -f '{{.State.Health.Status}}' mopai 2>/dev/null || echo starting)"
+              echo "health attempt ${i}: ${status}"
+              if [ "${status}" = "healthy" ]; then return 0; fi
+              sleep 2
+            done
+            echo "ERROR: container did not become healthy in time"
+            exit 1
+          }
+
+          wait_healthy
+
+          UID_OUT="$(docker exec mopai id -u)"
+          GID_OUT="$(docker exec mopai id -g)"
+          echo "Container runtime uid:gid = ${UID_OUT}:${GID_OUT}"
+          [ "${UID_OUT}" = "1000" ] && [ "${GID_OUT}" = "1000" ]
+
+          echo "--- check / ---"
+          BODY="$(curl -fsS http://127.0.0.1:8310/)"
+          echo "${BODY}" | grep -q "墨排" || { echo "index.html missing 墨排"; exit 1; }
+
+          echo "--- check /api/health ---"
+          HEALTH="$(curl -fsS http://127.0.0.1:8310/api/health)"
+          echo "${HEALTH}"
+          echo "${HEALTH}" | jq -e '.ok == true and .app == "mopai" and .version == "1.0.1"' > /dev/null
+
+          echo "--- check /mopai-collector.zip ---"
+          CODE="$(curl -s -o /tmp/mopai-e2e/collector.zip -w '%{http_code}' http://127.0.0.1:8310/mopai-collector.zip)"
+          [ "${CODE}" = "200" ]
+          head -c 2 /tmp/mopai-e2e/collector.zip | grep -q 'PK'
+
+          echo "--- check /api/article SSRF allowlist ---"
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8310/api/article?url=https%3A%2F%2Fexample.com%2F')"
+          echo "non-weixin url -> HTTP ${CODE}"
+          [ "${CODE}" = "400" ]
+
+          echo "--- test docker restart recovery ---"
+          docker restart mopai
+          wait_healthy
+          curl -fsS http://127.0.0.1:8310/api/health | jq -e '.ok == true' > /dev/null
+          curl -fsS -o /dev/null -w 'after restart / -> HTTP %{http_code}\n' http://127.0.0.1:8310/
+
+          echo "=== E2E passed! ==="
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopai-tos-docker
+          if-no-files-found: error
+          path: |
+            dist/tos-docker/mopai_x86_64.tar.gz
+            dist/tos-docker/mopai_aarch64.tar.gz
+            dist/tos-docker/SHA256SUMS
+
+      - name: Publish GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/tos-v')
+          || github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "Publishing release ${TAG}"
+          gh release create "${TAG}" \
+            --latest=false \
+            --title "Mopai for TerraMaster TOS 7 Docker ${TAG}" \
+            --notes "墨排公众号排版 TOS 7 非 root 双架构 Docker 应用包（x86_64 / aarch64，镜像 jvsheng/mopai:1.0.1）。使用说明：https://hongjiahao371-pixel.github.io/mopai/ 隐私政策：https://hongjiahao371-pixel.github.io/mopai/privacy.html" \
+            dist/tos-docker/mopai_x86_64.tar.gz \
+            dist/tos-docker/mopai_aarch64.tar.gz \
+            dist/tos-docker/SHA256SUMS
