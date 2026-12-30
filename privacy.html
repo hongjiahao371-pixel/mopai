@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 | Privacy Policy — 墨排公众号排版 (Mopai)</title>
+  <meta name="description" content="墨排公众号排版（Mopai WeChat Formatter）完整隐私政策与第三方 API 披露。" />
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --paper: #fffdf9;
+      --ink: #1f2328;
+      --muted: #57606a;
+      --line: #e6dfd2;
+      --accent: #1e7f5c;
+      --seal: #c83c23;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 4px 20px rgba(31, 35, 40, 0.04);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    h2 {
+      margin: 26px 0 10px;
+      font-size: 18px;
+      padding-left: 10px;
+      border-left: 4px solid var(--accent);
+    }
+    p, li { font-size: 14.5px; color: #2b3137; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8f4ec; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: #f2ede3;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .en {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 2px dashed var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回墨排使用说明 / Back to Help Document</a>
+    <div class="card">
+      <h1>隐私政策（Privacy Policy）</h1>
+      <p class="meta">
+        适用应用：墨排公众号排版（Mopai WeChat Formatter，应用 ID：<code>mopai</code>，版本：<code>1.0.1</code> 及以上）<br />
+        开发者：jvsheng · 联系邮箱：<a href="mailto:1981940361@qq.com">1981940361@qq.com</a><br />
+        生效日期 / Effective Date：2026-12-30
+      </p>
+
+      <h2>一、我们收集与存储的数据</h2>
+      <ul>
+        <li><strong>浏览器本地数据：</strong>您撰写的 Markdown 文稿、所选排版主题、自定义颜色预设与界面偏好，均仅保存在您当前浏览器的本地存储（<code>localStorage</code>）中。</li>
+        <li><strong>本地导入文件：</strong>您拖入的 Word（<code>.docx</code>）文档与图片仅在浏览器内存中使用 <code>mammoth</code> 解析，不会上传到任何服务端或第三方服务器。</li>
+        <li><strong>服务端零数据采集：</strong>部署在铁威马 NAS 上的 <code>mopai</code> Docker 容器不包含数据库，不收集、不上传、不存储您的账号、口令、文稿、剪贴板内容、IP 画像或使用行为遥测数据。</li>
+        <li><strong>基础运行日志：</strong>容器仅向标准输出写入服务监听状态与 Nginx 标准访问日志（不包含请求正文与用户文稿），仅留存在您本机的 Docker 容器日志中，开发者无法访问。</li>
+      </ul>
+
+      <h2>二、数据保留期限</h2>
+      <ul>
+        <li>浏览器本地存储中的文稿与设置将一直保留，直到您主动清空草稿、重置设置或清除浏览器站点数据为止。</li>
+        <li>服务端容器不持久化保存用户文稿或请求响应；通过 <code>/api/article</code> 代理读取的公开公众号 HTML 仅在单次 HTTP 请求的内存流中瞬时转发，响应结束后立即释放，保留期限为 <strong>0 秒</strong>。</li>
+        <li>本机挂载目录 <code>./data</code>（对应 TOS <code>/Volume&lt;N&gt;/DockerAppData/mopai/data</code>）仅用于未来可选配置扩展，当前版本不写入任何个人数据。</li>
+      </ul>
+
+      <h2>三、用户权利</h2>
+      <p>您对自己的全部数据拥有完全控制权，包括但不限于：</p>
+      <ul>
+        <li><strong>知情与访问权：</strong>您可随时在浏览器编辑区查看全部文稿，或通过浏览器开发者工具查看站点 <code>localStorage</code>。</li>
+        <li><strong>更正与导出权：</strong>您可随时编辑、复制或导出 Markdown 文稿与配图压缩包。</li>
+        <li><strong>删除权：</strong>您可随时清空文稿、清除浏览器缓存，或在 TOS 应用中心卸载应用并勾选删除数据。</li>
+        <li><strong>拒绝外部请求权：</strong>不使用「公众号链接导入排版」功能时，应用不会向任何外部服务器发起请求；纯离线环境下仍可完整使用 Markdown 排版与 Word 解析功能。</li>
+      </ul>
+
+      <h2>四、安全措施</h2>
+      <ul>
+        <li>容器以非特权用户 <code>1000:1000</code> 运行，禁止 <code>privileged</code> 模式与 <code>host</code> 网络模式，启用 <code>no-new-privileges</code>。</li>
+        <li>关键程序与静态资源采用最小权限（移除组/其他用户写权限），服务端镜像通过多阶段构建且基于官方 <code>nginx:1.27-alpine</code>。</li>
+        <li><code>/api/article</code> 抓取接口强制执行域名白名单（仅允许 <code>mp.weixin.qq.com</code>，拒绝内网 IP 与其他域名，含跳转链复验）、10 秒超时与 10 MB 响应体积上限，防范 SSRF 与资源滥用。</li>
+        <li>无硬编码密钥、无远程诊断通道、无后台自动上报逻辑。</li>
+      </ul>
+
+      <h2>五、第三方共享与广告声明</h2>
+      <ul>
+        <li>本应用<strong>不</strong>包含任何广告 SDK、用户追踪代码、错误上报服务或第三方统计分析（如 Google Analytics / 友盟等）。</li>
+        <li>本应用<strong>不会</strong>向任何第三方出售、出租、交换或共享您的个人数据或文稿内容。</li>
+      </ul>
+
+      <h2>六、第三方 API 完整披露</h2>
+      <p>仅当您主动粘贴链接并点击导入时，容器内的本地代理会按如下规则请求外部接口：</p>
+      <table>
+        <thead>
+          <tr><th>接口 / 端点</th><th>传输的数据</th><th>目标服务与地区</th><th>目的与留存</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>GET https://mp.weixin.qq.com/s/...</code>（经由容器本地 <code>GET /api/article?url=...</code>）</td>
+            <td>用户主动提交的公开文章链接，以及标准 HTTP GET 请求头（User-Agent / Accept / Accept-Language）；不附加用户 Cookie、不发送任何草稿内容或身份信息</td>
+            <td>腾讯微信公众号服务器（<code>mp.weixin.qq.com</code>，中国大陆）</td>
+            <td>获取公开文章 HTML 供浏览器本地解析排版样式；代理端不做落盘存储，仅瞬时返回给发起请求的同一浏览器</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>七、数据删除渠道与联系方式</h2>
+      <ul>
+        <li><strong>删除浏览器本地数据：</strong>在浏览器地址栏站点设置中选择「清除站点数据 / 删除 Cookie 和缓存」，即可立即永久删除全部文稿与偏好预设。</li>
+        <li><strong>删除 NAS 容器与应用数据：</strong>在铁威马 TOS 7「应用中心」卸载 <code>mopai</code> 并勾选「删除数据」，即可移除容器、镜像及 <code>/Volume&lt;N&gt;/DockerAppData/mopai/data</code> 目录。</li>
+        <li><strong>隐私咨询与反馈渠道：</strong>如对本隐私政策有任何疑问、建议或合规核查需求，请发送邮件至 <a href="mailto:1981940361@qq.com">1981940361@qq.com</a>，或在公开仓库 <a href="https://github.com/hongjiahao371-pixel/mopai/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交反馈，我们将在 7 个工作日内回复。</li>
+      </ul>
+
+      <h2>八、政策更新</h2>
+      <p>如本应用未来新增任何涉及数据存储或外部接口的功能，我们将同步更新本页面、注明新版本生效日期，并在应用发布说明中予以提示。</p>
+
+      <div class="en" lang="en">
+        <h1>Privacy Policy (English Summary)</h1>
+        <p><strong>Application:</strong> Mopai WeChat Formatter (<code>mopai</code>, v1.0.1+) · <strong>Developer:</strong> jvsheng · <strong>Contact:</strong> <a href="mailto:1981940361@qq.com">1981940361@qq.com</a></p>
+        <ul>
+          <li><strong>Data Collected &amp; Stored:</strong> Drafts, themes, and custom color presets are stored strictly inside your own browser's <code>localStorage</code>. Uploaded <code>.docx</code> files are parsed locally in memory using <code>mammoth</code>. The NAS Docker container has no database and collects no accounts, passwords, drafts, analytics, or telemetry.</li>
+          <li><strong>Retention Period:</strong> Browser local data stays until you clear it manually. The optional <code>/api/article</code> proxy streams public HTML transiently in memory with zero disk persistence (0-second retention).</li>
+          <li><strong>User Rights:</strong> You retain full control to access, edit, export, and delete your data at any time, and to use the app completely offline without invoking the article proxy.</li>
+          <li><strong>Security Measures:</strong> Runs as non-root UID/GID <code>1000:1000</code> with <code>no-new-privileges</code>, minimized file permissions, no privileged mode, no host networking, and strict SSRF allowlisting (<code>mp.weixin.qq.com</code> only, 10s timeout, 10 MB cap).</li>
+          <li><strong>Third-Party Sharing:</strong> Zero ad SDKs, zero analytics/tracking SDKs, zero third-party data sharing or selling.</li>
+          <li><strong>Third-Party API Disclosure:</strong> Only when triggered by the user, <code>GET /api/article?url=...</code> sends a standard HTTP GET request (no cookies, no drafts, no personal identifiers) to <code>https://mp.weixin.qq.com</code> (Tencent WeChat Official Account servers, Mainland China) solely to retrieve public article HTML for local style extraction.</li>
+          <li><strong>Deletion Channel:</strong> Clear site storage in your browser to delete drafts/settings, and uninstall <code>mopai</code> with "Delete data" checked in TOS 7 App Center to remove the container, image, and <code>DockerAppData/mopai/data</code>. Questions may be sent to <a href="mailto:1981940361@qq.com">1981940361@qq.com</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

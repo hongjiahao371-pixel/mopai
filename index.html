@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨排公众号排版 — 使用说明与帮助文档 | Mopai Help</title>
+  <meta name="description" content="墨排公众号排版（Mopai WeChat Formatter）官方使用文档、铁威马 TOS 7 Docker 部署说明与隐私政策。" />
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --paper: #fffdf9;
+      --ink: #1f2328;
+      --muted: #57606a;
+      --line: #e6dfd2;
+      --accent: #1e7f5c;
+      --seal: #c83c23;
+      --code-bg: #f2ede3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 32px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(31, 35, 40, 0.04);
+    }
+    .logo {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+    .nav a:hover { border-color: var(--accent); color: var(--accent); }
+    .nav a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    section {
+      margin-top: 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+    }
+    p, li { font-size: 14.5px; color: #2b3137; }
+    ul, ol { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8f4ec; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--seal);
+      border: 1px solid rgba(200, 60, 35, 0.35);
+      background: rgba(200, 60, 35, 0.06);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .callout {
+      background: #f8f4ec;
+      border-left: 3px solid var(--seal);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" aria-label="墨排图标">
+        <rect x="2" y="2" width="68" height="68" rx="16" fill="#F5F1E8"/>
+        <rect x="10" y="9" width="52" height="54" rx="6" fill="#FFFDF9" stroke="#E6DFD2" stroke-width="1.2"/>
+        <rect x="17" y="18" width="30" height="5" rx="2.5" fill="#1F2328"/>
+        <rect x="17" y="27.5" width="3.2" height="16.5" rx="1.6" fill="#1E7F5C"/>
+        <rect x="24" y="28" width="28" height="3" rx="1.5" fill="#4A515A"/>
+        <rect x="24" y="34" width="24" height="3" rx="1.5" fill="#4A515A"/>
+        <rect x="24" y="40" width="17" height="3" rx="1.5" fill="#737B84"/>
+        <rect x="45" y="45" width="13" height="13" rx="3" fill="#C83C23"/>
+        <path d="M48.4 48.6h6.2M48.4 51.5h6.2M48.4 54.4h6.2M51.5 48.2v6.6" stroke="#FFFDF9" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div>
+        <h1>墨排公众号排版 <span class="badge">v1.0.1</span></h1>
+        <p class="subtitle">Mopai WeChat Formatter — 本地优先的 Markdown 转微信公众号排版工作台（铁威马 TOS 7 Docker 官方文档）</p>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="文档导航">
+      <a class="primary" href="#quickstart">快速上手</a>
+      <a href="#features">核心功能</a>
+      <a href="#tos">TOS 7 部署参数</a>
+      <a href="#api">外部接口披露</a>
+      <a href="#privacy">隐私政策摘要</a>
+      <a href="privacy.html">完整隐私政策</a>
+      <a href="https://github.com/hongjiahao371-pixel/mopai" target="_blank" rel="noopener">GitHub 源码</a>
+    </nav>
+
+    <section id="quickstart">
+      <h2>1. 快速上手 / Quick Start</h2>
+      <ol>
+        <li>在铁威马 TOS 7 应用中心安装并启动 <strong>墨排公众号排版</strong>（自动依赖并启动 Docker Engine）。</li>
+        <li>点击应用图标，将在浏览器新标签页打开工作台地址 <code>http://&lt;NAS-IP&gt;:8310</code>。</li>
+        <li>左侧输入或粘贴 Markdown 文稿（也可直接拖入 <code>.docx</code> Word 文档），右侧实时所见即所得预览公众号排版效果。</li>
+        <li>选择喜欢的排版主题与强调色后，点击右上角<strong>复制到公众号</strong>，粘贴至微信公众号后台即可直接发布。</li>
+      </ol>
+      <div class="callout">
+        <strong>无账号、零云端上传：</strong>本应用为本地优先纯浏览器编辑工具，打开即用，无需注册账号；文稿与偏好设置仅保存在您当前浏览器的本地存储（<code>localStorage</code>）中。
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>2. 核心功能 / Features</h2>
+      <ul>
+        <li><strong>8 套精选排版主题 + 自定义换色预设：</strong>内置适合科技、评论、生活、文艺等场景的公众号主题，支持一键切换强调色与保存自定义样式预设。</li>
+        <li><strong>所见即所得实时预览：</strong>左侧编辑 Markdown，右侧实时呈现接近公众号移动端的排版效果。</li>
+        <li><strong>中英文自动盘古留白：</strong>自动优化中文与英文/数字之间的排版间距，阅读体验更规整。</li>
+        <li><strong>Word（<code>.docx</code>）图文一键解析：</strong>将 Word 文档拖入编辑区即可在浏览器本地解析正文与内嵌图片（基于 <code>mammoth</code>），不上传至任何服务器。</li>
+        <li><strong>公众号链接样式反推（可选）：</strong>粘贴公开的 <code>mp.weixin.qq.com</code> 文章链接，可通过本地代理接口抓取公开页面 HTML 并反推排版样式。如遇微信验证码拦截，可在页面内下载浏览器采集器扩展（<code>/mopai-collector.zip</code>）辅助导入。</li>
+        <li><strong>多种复制策略与配图导出：</strong>支持三种剪贴板复制策略与图片打包导出，兼顾不同浏览器与公众号编辑器兼容性。</li>
+      </ul>
+    </section>
+
+    <section id="tos">
+      <h2>3. 铁威马 TOS 7 Docker 运行参数 / Deployment Details</h2>
+      <table>
+        <thead>
+          <tr><th>项目</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>应用 ID</td><td><code>mopai</code></td></tr>
+          <tr><td>运行模式</td><td>Docker 容器应用（<code>linux/amd64</code> + <code>linux/arm64</code> 双架构）</td></tr>
+          <tr><td>镜像来源</td><td>Docker Hub：<code>jvsheng/mopai:1.0.1</code>（固定版本标签，非 <code>:latest</code>）</td></tr>
+          <tr><td>运行权限</td><td>非特权用户 <code>1000:1000</code>，无 privileged 模式，无 host 网络，启用 <code>no-new-privileges</code></td></tr>
+          <tr><td>端口映射</td><td>宿主机 <code>8310</code> → 容器内 <code>8080</code>（HTTP）</td></tr>
+          <tr><td>健康检查</td><td><code>GET http://127.0.0.1:8080/api/health</code>（间隔 30s，失败 3 次判定异常）</td></tr>
+          <tr><td>数据挂载</td><td><code>./data:/data</code>（由 TOS 自动映射至 <code>/Volume&lt;N&gt;/DockerAppData/mopai/data</code>）</td></tr>
+          <tr><td>自动重启策略</td><td><code>unless-stopped</code>（NAS 重启后自动恢复运行）</td></tr>
+          <tr><td>卸载与清理</td><td>在 TOS 应用中心卸载并勾选「删除数据」后，容器、镜像及应用数据目录均被彻底清理。</td></tr>
+        </tbody>
+      </table>
+      <h3>常见问题 / FAQ</h3>
+      <ul>
+        <li><strong>换一台电脑或清理浏览器缓存后草稿还在吗？</strong> 文稿仅保存在当前浏览器的 <code>localStorage</code> 中，不会同步至 NAS 或云端，因此清理缓存或更换浏览器前请自行导出或备份。</li>
+        <li><strong>提示「微信要求验证」怎么办？</strong> 属于微信官方风控机制，可在应用内下载配套采集器 ZIP 扩展并在浏览器中直接采集导入。</li>
+        <li><strong>健康检查或服务异常如何排查？</strong> 可在 TOS 容器管理中查看 <code>mopai</code> 容器日志，或访问 <code>http://&lt;NAS-IP&gt;:8310/api/health</code> 确认返回 <code>{"ok":true,...}</code>。</li>
+      </ul>
+    </section>
+
+    <section id="api">
+      <h2>4. 外部网络接口与第三方服务披露 / Third-Party API Disclosure</h2>
+      <p>墨排公众号排版<strong>不接入</strong>任何广告 SDK、统计分析 SDK 或第三方云端存储。容器内唯一可能发起的外部网络请求为<strong>用户主动触发</strong>的公开公众号文章样式抓取功能：</p>
+      <table>
+        <thead>
+          <tr><th>本地入口</th><th>目标地址</th><th>发送数据</th><th>目标地区</th><th>用途说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>GET /api/article?url=...</code></td>
+            <td><code>https://mp.weixin.qq.com</code>（服务端白名单强校验，仅限该域名，防 SSRF）</td>
+            <td>仅发送标准 HTTP GET 请求头与用户填入的公开文章 URL；<strong>不发送</strong> Cookie、账号信息、文稿正文或设备标识</td>
+            <td>中国大陆（腾讯微信公众号服务器）</td>
+            <td>读取公开文章 HTML 以在浏览器本地提取排版样式；服务端无数据库、不落盘保存响应内容</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="privacy">
+      <h2>5. 隐私政策摘要 / Privacy Policy Summary</h2>
+      <p>本应用坚持「本地优先、最小数据」原则：服务端不收集、不存储、不向任何第三方共享您的文稿、图片或个人身份信息；数据仅保存在您的浏览器本地存储中，您可以随时在浏览器设置中清除。完整的隐私政策（含数据保留期、用户权利、安全措施、第三方共享、删除渠道与外部 API 完整披露）请参阅：</p>
+      <p>👉 <a href="privacy.html"><strong>查看完整隐私政策（中英双语） / Full Privacy Policy</strong></a></p>
+      <p><strong>开发者联系邮箱 / Contact：</strong><a href="mailto:1981940361@qq.com">1981940361@qq.com</a></p>
+    </section>
+
+    <footer>
+      <p>© 2026 jvsheng · 墨排公众号排版（Mopai WeChat Formatter） · MIT License</p>
+      <p>
+        <a href="privacy.html">隐私政策 Privacy Policy</a> ·
+        <a href="https://github.com/hongjiahao371-pixel/mopai" target="_blank" rel="noopener">GitHub 仓库</a> ·
+        <a href="https://hub.docker.com/r/jvsheng/mopai" target="_blank" rel="noopener">Docker Hub</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
